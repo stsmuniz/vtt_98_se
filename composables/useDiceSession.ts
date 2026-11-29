@@ -7,7 +7,7 @@
  * /api/rooms/:code/dice) e chega a todos pelo stream SSE; o histórico é o da sala.
  */
 import { useDesktop } from '~~/composables/useDesktop'
-import { DICE_COOLDOWN_MS, rollDiceGroups, type DiceGroup, type ModSignal, type RollType, type RoomRoll } from '~~/lib/rollDice'
+import { DICE_COOLDOWN_MS, normalizeRoll, type RoomRoll } from '~~/lib/rollDice'
 
 interface RoomContext {
   code: string
@@ -104,7 +104,8 @@ export function useDiceSession(scope: DiceScope = 'local') {
   }
 
   /** Evento `dice:roll` do SSE (ou resposta do POST). Ignora duplicatas pelo id. */
-  function receiveRoll(roll: RoomRoll, { open = true } = {}) {
+  function receiveRoll(raw: RoomRoll, { open = true } = {}) {
+    const roll = normalizeRoll(raw)
     if (roomRolls.value.some(r => r.id === roll.id)) return
     roomRolls.value = [roll, ...roomRolls.value].slice(0, 100)
     latestRoom.value = roll
@@ -113,7 +114,7 @@ export function useDiceSession(scope: DiceScope = 'local') {
 
   /** Evento `dice:log`: histórico inicial ao conectar (mais recente primeiro). */
   function receiveLog(log: RoomRoll[]) {
-    roomRolls.value = log
+    roomRolls.value = log.map(normalizeRoll)
   }
 
   /** Evento `dice:clear`: o mestre fechou a sala. */
@@ -136,7 +137,8 @@ export function useDiceSession(scope: DiceScope = 'local') {
     latestLocal.value = null
   }
 
-  async function roll(groups: DiceGroup[], type: RollType, mod: number, modSignal: ModSignal, hidden = false, coin = false) {
+  /** Rola uma notação (ver lib/diceEngine.ts). Lança Error com a mensagem para o usuário. */
+  async function roll(notation: string, hidden = false, coin = false) {
     if (isRoomScope) {
       const ctx = context.value
       if (!ctx) throw new Error('Você não está em uma sala.')
@@ -144,7 +146,7 @@ export function useDiceSession(scope: DiceScope = 'local') {
       const response = await fetch(`/api/rooms/${ctx.code}/dice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(ctx.token ? { 'X-Room-Token': ctx.token } : {}) },
-        body: JSON.stringify({ groups, type, mod, modSignal, hidden, coin }),
+        body: JSON.stringify({ notation, hidden, coin }),
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
@@ -160,7 +162,9 @@ export function useDiceSession(scope: DiceScope = 'local') {
       return
     }
 
-    const result = rollDiceGroups(groups, type, mod, modSignal, { coin })
+    // A biblioteca (com o mathjs) só é baixada quando o rolador pessoal rola pela primeira vez.
+    const { rollNotation } = await import('~~/lib/diceEngine')
+    const result = rollNotation(notation, { coin })
     const entry: RoomRoll = {
       ...result,
       id: crypto.randomUUID(),

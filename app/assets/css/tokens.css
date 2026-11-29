@@ -61,6 +61,10 @@
   --c-title-inactive-to: #b5b5b5;
   --c-tooltip: #ffffe1;
   --c-link: #0000ee;
+  --c-crit-success: #0000c0;   /* número de dado crítico (cs) */
+  --c-success: #008000;        /* número de dado com sucesso (parada de dados) */
+  --c-failure: #000000;        /* número de dado que falhou */
+  --c-danger: #e00000;         /* número de dado com falha crítica */
 
   /* Relevo (bevel) padrão do 98.css, reutilizável fora dele */
   --bevel-raised: inset -1px -1px var(--c-dark-shadow), inset 1px 1px var(--c-highlight),

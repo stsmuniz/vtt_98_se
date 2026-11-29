@@ -63,7 +63,8 @@ Redis is treated as an enhancement, not a dependency of saving: live-snapshot re
 
 - `app/` — client app: `pages/`, `components/`, `layouts/`, `middleware/`, `app.vue`, `error.vue`. Standard Nuxt 4 file-based routing.
 - `server/` — Nitro server: `api/v1/**` (REST endpoints), `api/auth/**` (better-auth), `middleware/` (server-side request middleware), `utils/` (auto-imported server utilities), `db/schema.ts` (Drizzle schema, single source of truth for the data model).
-- `lib/` — small shared non-Nuxt-specific helpers (`auth-client.ts` for the better-auth Vue client, `rollDice.ts`).
+- `lib/` — small shared non-Nuxt-specific helpers (`auth-client.ts` for the better-auth Vue client, `rollDice.ts`, `diceEngine.ts`).
+  - Dice: `diceEngine.ts` rolls a notation string with `@dice-roller/rpg-dice-roller` (Web Crypto engine that also caps total draws; `parseNotation` validates syntax/dice count/sides before anything is drawn) — used by `server/api/rooms/[code]/dice.post.ts` and, lazily (`await import`), by the personal roller: the library pulls in mathjs (~700 KB), so never import `diceEngine.ts` statically from client code. `rollDice.ts` (no library import) holds the result types, `buildNotation` (Dados/Opções tabs of `DiceRoller.vue` -> notation), display helpers and `normalizeRoll` for pre-library rolls still in a room's Redis log. `dicePresets.ts` is the Presets tab catalog (per-system fields -> notation; check a new preset's notation against the library, e.g. with `rollNotation`).
 - `composables/` — Vue composables (root folder, NOT auto-imported: import them explicitly with `~~/composables/...`). The desktop shell lives in `useWindowManager`, `useWindow`, `useDesktop`, `useDialog` (described below).
 - Path aliases in use: `#server/...` resolves into `server/...` (Nitro server alias), `~~/` and `~/` resolve to the app root / `app/` respectively.
 

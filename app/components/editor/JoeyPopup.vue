@@ -4,7 +4,7 @@
  * nova ele é recriado para reiniciar) e o balão aponta para ele. Some sozinho depois de um tempo.
  */
 import { useDiceSession } from '~~/composables/useDiceSession'
-import { dieText, rollSummaryParts } from '~~/lib/rollDice'
+import { dieMuted, dieTitle, rollSummaryParts } from '~~/lib/rollDice'
 
 const props = withDefaults(defineProps<{ scope?: 'local' | 'room'; fixed?: boolean }>(), { scope: 'room', fixed: false })
 const emit = defineEmits<{ newRoll: [] }>()
@@ -74,9 +74,9 @@ function onDragStart(event: PointerEvent) {
           {{ latest.by }} rolou {{ latest.input }}<strong v-if="latest.hidden"> (escondida)</strong>
         </p>
         <div class="dice">
-          <span v-for="(value, i) in latest.rolls" :key="i" class="die" :class="{ dropped: latest.dropped[i] }">
-            <DiceFace :faces="latest.faces[i]!" :size="24" :dropped="latest.dropped[i]" />
-            <span>{{ dieText(latest, latest.faces[i]!, value) }}</span>
+          <span v-for="(die, i) in latest.dice" :key="i" class="die" :class="{ dropped: die.dropped }" :title="dieTitle(die) || undefined">
+            <DiceFace :faces="die.sides" :size="24" :dropped="die.dropped" :muted="dieMuted(die)" />
+            <DieValue :roll="latest" :die="die" />
           </span>
         </div>
         <p v-if="rollSummaryParts(latest).length === 1" class="total">{{ rollSummaryParts(latest)[0] }}</p>

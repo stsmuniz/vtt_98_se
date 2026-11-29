@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@dice-roller/rpg-dice-roller": "^5.5.4",
     "@nuxt/content": "^3.16.0",
     "@upstash/redis": "^1.38.3",
     "@vercel/analytics": "^2.0.1",

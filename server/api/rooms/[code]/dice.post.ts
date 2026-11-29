@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { roomsTable } from '#server/db/schema.ts'
 import { createError, getRouterParam, readBody, setResponseHeader } from 'h3'
-import { parseDiceGroups, rollDiceGroups, type DiceGroup, type RollType, type ModSignal } from '../../../../lib/rollDice'
+import { parseNotation, rollParsed, type ParsedNotation } from '../../../../lib/diceEngine'
 
 // Rolagem de dados dentro da sala: qualquer participante (mesma checagem de acesso do
 // events.get.ts) rola; o servidor sorteia, grava no histórico da sala e transmite a todos.
@@ -34,27 +34,20 @@ export default defineEventHandler(async (event) => {
     }
 
     const body = await readBody<{
-        groups?: unknown
-        type?: RollType
-        mod?: number
-        modSignal?: ModSignal
+        notation?: unknown
         hidden?: boolean
         coin?: boolean
     }>(event).catch(() => null)
 
-    if (!body || typeof body !== 'object' || !Array.isArray(body.groups)) {
+    if (!body || typeof body !== 'object' || typeof body.notation !== 'string') {
         throw createError({ statusCode: 400, statusMessage: 'Nenhum dado enviado.' })
     }
 
-    const type: RollType = body.type === 'h' || body.type === 'l' || body.type === 'g' ? body.type : 's'
-    const modSignal: ModSignal = body.modSignal === '-' ? '-' : '+'
-    const mod = Math.min(Math.max(Math.trunc(Number(body.mod) || 0), 0), 1000)
-
-    // Validação barata (só a forma e os limites de grupos/dados, sem sortear nada) antes de
+    // Validação (sintaxe da notação, total de dados e faces, sem sortear nada) antes de
     // qualquer outra coisa: vale para todos, inclusive o mestre.
-    let groups: DiceGroup[]
+    let parsed: ParsedNotation
     try {
-        groups = parseDiceGroups(body.groups)
+        parsed = parseNotation(body.notation)
     } catch (error) {
         throw createError({ statusCode: 400, statusMessage: (error as Error).message })
     }
@@ -76,7 +69,13 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    const result = rollDiceGroups(groups, type, mod, modSignal, { coin: body.coin === true })
+    // Explosões/rerrolagens têm um teto de sorteios (MAX_RANDOM_DRAWS); passar dele é erro do pedido.
+    let result
+    try {
+        result = rollParsed(parsed, { coin: body.coin === true })
+    } catch (error) {
+        throw createError({ statusCode: 400, statusMessage: (error as Error).message })
+    }
 
     const roll = {
         ...result,
