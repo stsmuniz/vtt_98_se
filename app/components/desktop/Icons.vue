@@ -9,7 +9,7 @@ import { iconUrl, overlayMetrics } from '~/utils/icons'
 import { useDesktop } from '~~/composables/useDesktop'
 
 const desktop = useDesktop()
-const icons = computed(() => APPS.filter(a => a.onDesktop))
+const icons = computed(() => APPS.filter(a => a.onDesktop && (!a.adminOnly || desktop.isAdmin.value)))
 const selected = ref<string | null>(null)
 const rootEl = ref<HTMLElement | null>(null)
 const itemEls = ref<(HTMLElement | null)[]>([])

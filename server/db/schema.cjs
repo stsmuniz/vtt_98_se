@@ -16,6 +16,10 @@ const user = pgTable('user', {
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
+  role: text('role'),
+  banned: boolean('banned').default(false),
+  banReason: text('ban_reason'),
+  banExpires: timestamp('ban_expires', { mode: 'date' }),
 }).enableRLS()
 
 const session = pgTable(
@@ -32,6 +36,7 @@ const session = pgTable(
       .notNull(),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
+    impersonatedBy: text('impersonated_by'),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -236,7 +241,74 @@ const userPreferencesTable = pgTable('user_preferences', {
     .notNull(),
 }).enableRLS()
 
+/** Registro de toda ação de administrador que altera algo (quem, o quê, em quem, quando). */
+const adminAuditLogTable = pgTable('admin_audit_log', {
+    id: serial('id').primaryKey(),
+    adminId: text('admin_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    /** Cópia do nome do admin: o registro continua legível se a conta dele for excluída. */
+    adminName: text('admin_name').notNull(),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    /** Descrição legível do alvo no momento da ação (ex.: e-mail do usuário, nome do token). */
+    targetLabel: text('target_label'),
+    details: jsonb('details'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}, (table) => [
+    index('admin_audit_log_created_at_idx').on(table.createdAt),
+    index('admin_audit_log_admin_id_idx').on(table.adminId),
+]).enableRLS()
+
+/** Denúncia feita por usuário ou visitante de sala (sala ou imagem da mesa). */
+const reportsTable = pgTable('reports', {
+    id: serial('id').primaryKey(),
+    targetType: text('target_type').notNull(),
+    roomCode: text('room_code'),
+    imageUrl: text('image_url'),
+    /** Usuário denunciado (dono da sala), resolvido no servidor. */
+    targetUserId: text('target_user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    reason: text('reason').notNull(),
+    message: text('message'),
+    reporterUserId: text('reporter_user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    reporterName: text('reporter_name'),
+    status: text('status').notNull().default('open'),
+    resolvedBy: text('resolved_by')
+        .references(() => user.id, { onDelete: 'set null' }),
+    resolvedAt: timestamp('resolved_at', { mode: 'date', withTimezone: true }),
+    resolutionNote: text('resolution_note'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}, (table) => [
+    index('reports_status_idx').on(table.status, table.createdAt),
+]).enableRLS()
+
+/** Aviso do sistema mostrado a todos ao entrar (manutenção, novidades). */
+const announcementsTable = pgTable('announcements', {
+    id: serial('id').primaryKey(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    severity: text('severity').notNull().default('info'),
+    startsAt: timestamp('starts_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    endsAt: timestamp('ends_at', { mode: 'date', withTimezone: true }),
+    createdBy: text('created_by')
+        .references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}).enableRLS()
+
 module.exports = {
+  adminAuditLogTable,
+  reportsTable,
+  announcementsTable,
   user,
   session,
   account,

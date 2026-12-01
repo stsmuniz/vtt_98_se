@@ -61,7 +61,7 @@ export async function collectUserAssets(userId: string): Promise<UserAssets> {
     // snapshot de uma sala guarda tokens com `userId` próprio — melhor não arriscar
     // apagar a imagem de outra pessoa.
     const urls = [...candidates]
-    const sharedUrls = urls.length ? await findUrlsUsedByOthers(userId, urls) : new Set<string>()
+    const sharedUrls = await findReferencedUrls(urls, userId)
 
     return {
         imageUrls: urls.filter(u => !sharedUrls.has(u)),
@@ -69,36 +69,58 @@ export async function collectUserAssets(userId: string): Promise<UserAssets> {
     }
 }
 
-async function findUrlsUsedByOthers(userId: string, urls: string[]): Promise<Set<string>> {
+/** Das `urls`, as que ainda aparecem em alguma linha — de outros usuários, se `excludeUserId` for dado. */
+export async function findReferencedUrls(urls: string[], excludeUserId?: string): Promise<Set<string>> {
+    if (!urls.length) return new Set()
     const db = useDrizzle()
     const { tokensTable, documentsTable, scenariosTable } = schema
     // Cada item de cena/sala pode apontar para duas imagens (`image` e, nos documentos, `fullImage`).
     const urlInUrls = inArray(sql`u.url`, urls)
+    const notOwner = (column: any) => (excludeUserId ? ne(column, excludeUserId) : undefined)
+    const sceneOwner = excludeUserId ? sql`s.user_id <> ${excludeUserId} and` : sql``
+    const roomOwner = excludeUserId ? sql`r.user_id <> ${excludeUserId} and` : sql``
 
     const [tokens, documentThumbs, documentFulls, scenarios, sceneTokens, roomTokens] = await Promise.all([
         db.select({ url: tokensTable.image }).from(tokensTable)
-            .where(and(ne(tokensTable.userId, userId), inArray(tokensTable.image, urls))),
+            .where(and(notOwner(tokensTable.userId), inArray(tokensTable.image, urls))),
         db.select({ url: documentsTable.image }).from(documentsTable)
-            .where(and(ne(documentsTable.userId, userId), inArray(documentsTable.image, urls))),
+            .where(and(notOwner(documentsTable.userId), inArray(documentsTable.image, urls))),
         db.select({ url: documentsTable.fullImage }).from(documentsTable)
-            .where(and(ne(documentsTable.userId, userId), inArray(documentsTable.fullImage, urls))),
+            .where(and(notOwner(documentsTable.userId), inArray(documentsTable.fullImage, urls))),
         db.select({ url: scenariosTable.image }).from(scenariosTable)
-            .where(and(ne(scenariosTable.userId, userId), inArray(scenariosTable.image, urls))),
+            .where(and(notOwner(scenariosTable.userId), inArray(scenariosTable.image, urls))),
         db.execute<{ url: string }>(sql`
             select distinct u.url as url
             from scenes s
             cross join lateral jsonb_array_elements(coalesce(s.tokens, '[]'::jsonb)) t
             cross join lateral (values (t->>'image'), (t->>'fullImage')) as u(url)
-            where s.user_id <> ${userId} and ${urlInUrls}`),
+            where ${sceneOwner} ${urlInUrls}`),
         db.execute<{ url: string }>(sql`
             select distinct u.url as url
             from rooms r
             cross join lateral jsonb_array_elements(coalesce(r.snapshot->'tokens', '[]'::jsonb)) t
             cross join lateral (values (t->>'image'), (t->>'fullImage')) as u(url)
-            where r.user_id <> ${userId} and ${urlInUrls}`),
+            where ${roomOwner} ${urlInUrls}`),
     ])
 
     return new Set([...tokens, ...documentThumbs, ...documentFulls, ...scenarios, ...sceneTokens, ...roomTokens].map(r => r.url))
+}
+
+/** Apaga do Blob as imagens nossas que nenhuma linha usa mais (moderação). Falhas só vão para o log. */
+export async function deleteUnreferencedBlobs(urls: unknown[]): Promise<number> {
+    const own = [...new Set(urls.filter(isOwnBlobUrl))]
+    if (!own.length) return 0
+    const stillUsed = await findReferencedUrls(own)
+    const orphans = own.filter(u => !stillUsed.has(u))
+    for (let i = 0; i < orphans.length; i += BLOB_DELETE_BATCH) {
+        const batch = orphans.slice(i, i + BLOB_DELETE_BATCH)
+        try {
+            await del(batch)
+        } catch (error) {
+            console.error('[moderação] falha ao apagar imagens do Blob', { count: batch.length, error })
+        }
+    }
+    return orphans.length
 }
 
 export async function purgeUserAssets(assets: UserAssets | undefined) {

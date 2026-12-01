@@ -18,7 +18,9 @@ export default defineContentConfig({
         title: z.string(),
         order: z.number(),
         icon: z.string().optional(),
-        description: z.string().optional()
+        description: z.string().optional(),
+        // Capítulo só para administradores (escondido do sumário dos demais; não é segredo).
+        admin: z.boolean().optional()
       })
     })
   }

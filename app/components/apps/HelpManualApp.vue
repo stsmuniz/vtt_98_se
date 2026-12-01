@@ -6,15 +6,19 @@
  */
 import type { MenuDef } from '~/utils/menu'
 import { iconUrl, isIconName } from '~/utils/icons'
+import { useDesktop } from '~~/composables/useDesktop'
 import { useWindow } from '~~/composables/useWindow'
 
 const props = defineProps<{ topic?: string }>()
 
 const win = useWindow()
+const desktop = useDesktop()
 
-const { data: topics } = await useAsyncData('help-manual-topics', () =>
+const { data: allTopics } = await useAsyncData('help-manual-topics', () =>
   queryCollection('manual').order('order', 'ASC').all(),
 )
+// Capítulos `admin: true` (Administração) só aparecem para administradores.
+const topics = computed(() => allTopics.value?.filter(t => !t.admin || desktop.isAdmin.value) ?? null)
 
 const isSidebarVisible = ref(true)
 

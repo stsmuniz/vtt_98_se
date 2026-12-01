@@ -841,8 +841,8 @@ const duplicateToken = () => {
 const menuState = reactive({ show: false, x: 0, y: 0 })
 
 function onTokenContext(payload: { x: number; y: number }) {
-  // Visitantes só têm menu sobre documentos (para abri-los).
-  if (!isGm.value && !isDocument(selectedToken.value)) return
+  // Visitantes: menu com "Abrir documento" (documentos) e "Denunciar imagem…" (qualquer item).
+  if (!isGm.value && !selectedToken.value) return
   Object.assign(menuState, { show: true, x: payload.x, y: payload.y })
 }
 
@@ -857,6 +857,21 @@ function onTokenDblClick(id: number) {
 function openSelectedDocument() {
   const token = selectedToken.value
   if (token && isDocument(token)) openDocumentViewer(desktop, token)
+}
+
+// Denúncias (quem não é o mestre): a sala inteira ou a imagem selecionada na mesa.
+function reportRoom() {
+  desktop.openApp('report', { targetType: 'room', roomCode: code }, { ownerId: 'route', title: 'Denunciar sala' })
+}
+function reportSelectedImage() {
+  const token = selectedToken.value
+  if (!token) return
+  desktop.openApp('report', {
+    targetType: 'image',
+    roomCode: code,
+    imageUrl: token.fullImage || token.image,
+    imageName: token.name,
+  }, { ownerId: 'route', title: 'Denunciar imagem' })
 }
 
 function fitToWindow() {
@@ -1245,8 +1260,12 @@ routeWindow.shortcuts({
 const tokenContextItems = computed<MenuItemDef[]>(() => {
   const document = isDocument(selectedToken.value)
   if (!isGm.value) {
-    // Visitante: só "Abrir documento", e só quando o item selecionado é um documento.
-    return document ? [{ id: 'tk-abrir', label: '&Abrir documento', icon: 'image', default: true, action: openSelectedDocument }] : []
+    // Visitante: "Abrir documento" (só em documentos) e "Denunciar imagem".
+    if (!selectedToken.value) return []
+    return [
+      ...(document ? [{ id: 'tk-abrir', label: '&Abrir documento', icon: 'image' as const, default: true, action: openSelectedDocument }, { type: 'separator' as const }] : []),
+      { id: 'tk-denunciar', label: 'De&nunciar imagem…', icon: 'warning', action: reportSelectedImage },
+    ]
   }
   return buildTokenMenu({
     configure: () => { isTokenConfigWindowOpen.value = true },
@@ -1292,7 +1311,10 @@ const roomMenus = computed<MenuDef[]>(() => {
         { id: 'status', label: '&Status…', icon: 'warning' as const, action: () => { desktop.openApp('status-manager') } },
         { type: 'separator' as const },
         { id: 'abrir-fechar', label: room.value?.isOpen ? '&Fechar sala…' : '&Abrir sala…', icon: 'lock' as const, action: openToggleRoomOpenAlert },
-      ] : []),
+      ] : [
+        { type: 'separator' as const },
+        { id: 'denunciar-sala', label: 'De&nunciar sala…', icon: 'warning' as const, action: reportRoom },
+      ]),
     ],
   }
   if (!isGm.value) return [view, tools, help]

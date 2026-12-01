@@ -46,6 +46,9 @@ const items = computed<MenuItemDef[]>(() => {
       ],
     },
     { id: 'start-settings', label: 'Painel de &Controle', icon: 'control-panel', action: () => desktop.openApp('control-panel') },
+    ...(desktop.isAdmin.value
+      ? [{ id: 'start-admin', label: 'Ad&ministração', icon: 'computer', action: () => desktop.openApp('admin') } satisfies MenuItemDef]
+      : []),
     { id: 'start-help', label: 'Aj&uda', icon: 'help', action: () => desktop.openHelp() },
     { id: 'start-user', label: 'U&suário', icon: 'users', action: () => desktop.openApp('user-account') },
     { type: 'separator' },

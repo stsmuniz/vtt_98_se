@@ -30,6 +30,8 @@ export function useDesktop() {
   const user = computed(() => session.value.data?.user ?? null)
   /** Visitante sem conta (só acontece na página de sala). */
   const isGuest = computed(() => !session.value.isPending && !user.value)
+  /** Administrador (papel `admin` do plugin do better-auth). O servidor confere de novo em cada rota. */
+  const isAdmin = computed(() => (user.value as { role?: string | null } | null)?.role === 'admin')
 
   function openApp(
     appId: string,
@@ -39,6 +41,7 @@ export function useDesktop() {
     const app = getApp(appId)
     if (!app) return null
     if (isGuest.value && !app.guestAllowed) return null
+    if (app.adminOnly && !isAdmin.value) return null
     const props = { ...app.defaultProps, ...extraProps }
     const id = appInstanceId(app, props)
     wm.register(id, 'app', {
@@ -67,6 +70,22 @@ export function useDesktop() {
   ): Promise<T | null> {
     return new Promise((resolve) => {
       const id = openApp(resource, { mode: 'pick', ownerId: opts.ownerId, confirmLabel: opts.confirmLabel, title: opts.title }, { ownerId: opts.ownerId })
+      if (!id) return resolve(null)
+      wm.setPickResolver(id, value => resolve(value as T | null))
+    })
+  }
+
+  /**
+   * Abre um app como diálogo e devolve o que ele entregar com `wm.resolvePick(win.id, valor)`,
+   * ou null se a janela for fechada (mesmo mecanismo do seletor de pastas).
+   */
+  function openForResult<T = unknown>(
+    appId: string,
+    props: Record<string, unknown> = {},
+    opts: { ownerId?: string; title?: string } = {},
+  ): Promise<T | null> {
+    return new Promise((resolve) => {
+      const id = openApp(appId, props, opts)
       if (!id) return resolve(null)
       wm.setPickResolver(id, value => resolve(value as T | null))
     })
@@ -136,7 +155,7 @@ export function useDesktop() {
   }
 
   return {
-    session, user, isGuest, startMenuOpen, shutdownDialogOpen, shuttingDown,
-    openApp, pick, openHelp, toggleFullscreen, logoff, openShutdownDialog, shutdown,
+    session, user, isGuest, isAdmin, startMenuOpen, shutdownDialogOpen, shuttingDown,
+    openApp, pick, openForResult, openHelp, toggleFullscreen, logoff, openShutdownDialog, shutdown,
   }
 }

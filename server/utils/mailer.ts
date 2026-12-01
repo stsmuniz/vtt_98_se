@@ -8,6 +8,9 @@
  *
  * Sem credenciais, fora de produção, o e-mail só é escrito no log do servidor (o link de
  * confirmação/recuperação fica clicável no terminal). Em produção, a falta delas é erro.
+ *
+ * Fora de produção, MAILTRAP_API_TOKEN + MAILTRAP_INBOX_ID desviam TODO envio para a caixa de
+ * testes do Mailtrap (ver `mailtrapSandbox`), com ou sem SendPulse configurado.
  */
 
 const API = 'https://api.sendpulse.com'
@@ -42,7 +45,38 @@ export type MailMessage = {
     text: string
 }
 
+/**
+ * Testes locais: fora de produção, com MAILTRAP_API_TOKEN + MAILTRAP_INBOX_ID, todo e-mail vai para
+ * a caixa de testes (sandbox) do Mailtrap em vez do SendPulse — nada chega a destinatários reais,
+ * mesmo com o SendPulse configurado no .env. Em produção essa rota nunca é usada.
+ */
+function mailtrapSandbox() {
+    if (process.env.NODE_ENV === 'production') return null
+    const token = process.env.MAILTRAP_API_TOKEN
+    const inbox = process.env.MAILTRAP_INBOX_ID
+    return token && inbox ? { token, inbox } : null
+}
+
+async function sendViaMailtrap(sandbox: { token: string, inbox: string }, message: MailMessage) {
+    const res = await fetch(`https://sandbox.api.mailtrap.io/api/send/${encodeURIComponent(sandbox.inbox)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sandbox.token}` },
+        body: JSON.stringify({
+            from: { email: process.env.SENDPULSE_FROM_EMAIL || 'nao-responda@vtt98se.com.br', name: process.env.SENDPULSE_FROM_NAME || 'VTT 98 SE' },
+            to: [{ email: message.to.email, name: message.to.name ?? '' }],
+            subject: message.subject,
+            html: message.html,
+            text: message.text,
+        }),
+    })
+    if (!res.ok) throw new Error(`Mailtrap: falha ao enviar e-mail (HTTP ${res.status}): ${await res.text().catch(() => '')}`)
+    console.info(`[mailer] e-mail para ${message.to.email} entregue na caixa de testes do Mailtrap: ${message.subject}`)
+}
+
 export async function sendMail(message: MailMessage): Promise<void> {
+    const sandbox = mailtrapSandbox()
+    if (sandbox) return sendViaMailtrap(sandbox, message)
+
     if (!configured()) {
         if (process.env.NODE_ENV === 'production') {
             throw new Error('SendPulse não configurado (SENDPULSE_API_ID, SENDPULSE_API_SECRET, SENDPULSE_FROM_EMAIL).')
@@ -75,20 +109,46 @@ export async function sendMail(message: MailMessage): Promise<void> {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
-/** Layout comum dos e-mails: cartão simples com botão de ação e o link por extenso (para clientes que bloqueiam botões). */
-function actionMail(opts: { name: string, intro: string, button: string, url: string, outro: string }): Pick<MailMessage, 'html' | 'text'> {
-    const name = escapeHtml(opts.name)
-    const url = escapeHtml(opts.url)
-    const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;padding:24px;background:#008080;font-family:Arial,Helvetica,sans-serif;">
+/** Moldura comum dos e-mails: janela Win98 (barra de título azul) sobre o fundo verde-água. */
+function layoutMail(innerHtml: string): string {
+    return `<!doctype html><html lang="pt-BR"><body style="margin:0;padding:24px;background:#008080;font-family:Arial,Helvetica,sans-serif;">
 <table role="presentation" align="center" width="100%" style="max-width:520px;background:#c0c0c0;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;">
 <tr><td style="background:#000080;color:#fff;padding:4px 8px;font-weight:bold;">VTT 98 SE</td></tr>
 <tr><td style="padding:20px;color:#000;font-size:14px;line-height:1.5;">
-<p>Olá, ${name}!</p><p>${escapeHtml(opts.intro)}</p>
+${innerHtml}
+</td></tr></table></body></html>`
+}
+
+/** Cartão com botão de ação e o link por extenso (para clientes que bloqueiam botões). */
+function actionMail(opts: { name: string, intro: string, button: string, url: string, outro: string }): Pick<MailMessage, 'html' | 'text'> {
+    const name = escapeHtml(opts.name)
+    const url = escapeHtml(opts.url)
+    const html = layoutMail(`<p>Olá, ${name}!</p><p>${escapeHtml(opts.intro)}</p>
 <p style="text-align:center;margin:24px 0;"><a href="${url}" style="display:inline-block;padding:8px 24px;background:#c0c0c0;color:#000;text-decoration:none;font-weight:bold;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;">${escapeHtml(opts.button)}</a></p>
 <p style="font-size:12px;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="${url}">${url}</a></p>
-<p style="font-size:12px;color:#404040;">${escapeHtml(opts.outro)}</p>
-</td></tr></table></body></html>`
+<p style="font-size:12px;color:#404040;">${escapeHtml(opts.outro)}</p>`)
     const text = `Olá, ${opts.name}!\n\n${opts.intro}\n\n${opts.button}: ${opts.url}\n\n${opts.outro}\n\nVTT 98 SE`
+    return { html, text }
+}
+
+/** Limites do e-mail escrito por um administrador. */
+export const ADMIN_MAIL_MAX_SUBJECT = 150
+export const ADMIN_MAIL_MAX_BODY = 5000
+
+/**
+ * E-mail escrito por um administrador: o texto do meio é livre, mas sempre TEXTO (escapado; linhas
+ * em branco separam parágrafos), dentro do modelo fixo — saudação, corpo, assinatura e rodapé.
+ * `{nome}` no texto vira o nome do destinatário.
+ */
+export function adminMail(opts: { name: string, body: string }): Pick<MailMessage, 'html' | 'text'> {
+    const body = opts.body.replace(/\r\n?/g, '\n').replaceAll('{nome}', opts.name).trim()
+    const paragraphs = body.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('\n')
+    const footer = 'Você recebeu esta mensagem porque tem uma conta no VTT 98 SE (vtt98se.com.br).'
+    const html = layoutMail(`<p>Olá, ${escapeHtml(opts.name)}!</p>
+${paragraphs}
+<p>Equipe VTT 98 SE</p>
+<p style="font-size:12px;color:#404040;">${footer}</p>`)
+    const text = `Olá, ${opts.name}!\n\n${body}\n\nEquipe VTT 98 SE\n\n${footer}`
     return { html, text }
 }
 
