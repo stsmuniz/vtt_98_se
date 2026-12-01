@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin } from "better-auth/plugins/admin";
+import { adminAccessControl, adminRoles } from "../../lib/adminAccess";
 import { useDrizzle } from "./drizzle.ts"
 import * as schema from "../db/schema"
 import { sendPasswordResetMail, sendVerificationMail } from "./mailer"
@@ -67,6 +69,17 @@ export const auth = betterAuth({
             }
         }),
     },
+    // Papel de administrador (coluna `user.role`) e banimento (`user.banned`): conta banida não
+    // consegue abrir sessão. As permissões (lib/adminAccess.ts) deixam de fora "impersonar".
+    // As ferramentas de administração usam as rotas próprias em /api/v1/admin/** (com
+    // requireAdmin + log de auditoria), não as rotas /api/auth/admin/* do plugin.
+    plugins: [
+        admin({
+            ac: adminAccessControl,
+            roles: adminRoles,
+            bannedUserMessage: 'Esta conta foi suspensa. Se você acha que isso é um engano, fale com o suporte.',
+        }),
+    ],
     database: drizzleAdapter(db, {
         schema,
         provider: "pg"

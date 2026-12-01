@@ -146,3 +146,12 @@ Os ícones deste diretório vêm do tema **Chicago95**, de Grassmunk e colaborad
 | 32/link.png | Icons/Chicago95/actions/32/insert-link.png |
 | 48/link.png | Icons/Chicago95/actions/48/insert-link.png |
 | 16/view-details.png | Icons/Chicago95/actions/16/view-list.png |
+| 16/mail.png | Icons/Chicago95/apps/16/internet-mail.png |
+| 32/mail.png | Icons/Chicago95/apps/32/internet-mail.png |
+| 48/mail.png | Icons/Chicago95/apps/48/internet-mail.png |
+| 16/monitor.png | Icons/Chicago95/apps/16/utilities-system-monitor.png |
+| 32/monitor.png | Icons/Chicago95/apps/32/utilities-system-monitor.png |
+| 48/monitor.png | Icons/Chicago95/apps/48/utilities-system-monitor.png |
+| 16/log.png | Icons/Chicago95/apps/16/logviewer.png |
+| 32/log.png | Icons/Chicago95/apps/32/logviewer.png |
+| 48/log.png | Icons/Chicago95/apps/48/logviewer.png |

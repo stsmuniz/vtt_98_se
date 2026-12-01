@@ -2,17 +2,42 @@
 /**
  * Painel de Controle: pasta de applets (Vídeo, Usuário, Status…) no mesmo layout das
  * pastas do Explorer do Win98 SE — barra lateral "página da Web" + lista de ícones.
+ * Com `panel: 'admin'` vira a pasta "Administração" (applets de `adminTools.ts`).
  */
+import { ADMIN_APPLETS } from '~/desktop/adminTools'
 import { CONTROL_PANEL_APPLETS } from '~/desktop/controlPanel'
+import type { IconName } from '~/utils/icons'
 import type { ListViewItem } from '~/utils/listView'
 import type { MenuDef } from '~/utils/menu'
 import { useDesktop } from '~~/composables/useDesktop'
 import { useWindow } from '~~/composables/useWindow'
 
+const props = withDefaults(defineProps<{ panel?: 'control-panel' | 'admin' }>(), { panel: 'control-panel' })
+
+const PANELS = {
+  'control-panel': {
+    title: 'Painel de Controle',
+    icon: 'control-panel' as IconName,
+    applets: CONTROL_PANEL_APPLETS,
+    intro: 'Use as configurações do Painel de Controle para personalizar o VTT 98 SE.',
+    help: '&Ajuda sobre o Painel de Controle',
+    helpTopic: undefined as string | undefined,
+  },
+  admin: {
+    title: 'Administração',
+    icon: 'computer' as IconName,
+    applets: ADMIN_APPLETS,
+    intro: 'Ferramentas de administração do VTT 98 SE. Toda ação que altera algo fica registrada no Log de auditoria.',
+    help: '&Ajuda sobre a Administração',
+    helpTopic: 'administracao' as string | undefined,
+  },
+}
+const panel = PANELS[props.panel]
+
 const win = useWindow()
 const desktop = useDesktop()
 
-const items: (ListViewItem & { description: string })[] = CONTROL_PANEL_APPLETS.map(a => ({
+const items: (ListViewItem & { description: string })[] = panel.applets.map(a => ({
   id: a.appId,
   name: a.name,
   icon: a.icon,
@@ -39,7 +64,7 @@ const menus = computed<MenuDef[]>(() => [
   {
     id: 'ajuda',
     label: 'Aj&uda',
-    items: [{ id: 'ajuda-painel', label: '&Ajuda sobre o Painel de Controle', icon: 'help', shortcut: 'F1', action: () => desktop.openHelp() }],
+    items: [{ id: 'ajuda-painel', label: panel.help, icon: 'help', shortcut: 'F1', action: () => desktop.openHelp(panel.helpTopic) }],
   },
 ])
 win.setMenus(menus.value)
@@ -49,10 +74,10 @@ watch(menus, m => win.setMenus(m))
 <template>
   <div class="control-panel">
     <div class="cp-body">
-      <aside class="cp-sidebar" aria-label="Sobre o Painel de Controle">
+      <aside class="cp-sidebar" :aria-label="`Sobre: ${panel.title}`">
         <div class="sidebar-head">
-          <UiIcon name="control-panel" :size="48" />
-          <h2 class="sidebar-title no-aa">Painel de Controle</h2>
+          <UiIcon :name="panel.icon" :size="48" />
+          <h2 class="sidebar-title no-aa">{{ panel.title }}</h2>
         </div>
         <div class="sidebar-rainbow" aria-hidden="true" />
         <div v-if="selectedItem" class="sidebar-preview" data-test="cp-preview">
@@ -60,7 +85,7 @@ watch(menus, m => win.setMenus(m))
           <p>{{ selectedItem.description }}</p>
         </div>
         <div v-else class="sidebar-info">
-          <p>Use as configurações do Painel de Controle para personalizar o VTT 98 SE.</p>
+          <p>{{ panel.intro }}</p>
           <p>Selecione um item para ver sua descrição.</p>
         </div>
       </aside>
@@ -71,7 +96,7 @@ watch(menus, m => win.setMenus(m))
         data-test="control-panel-list"
         :items="items"
         view="icons"
-        label="Painel de Controle"
+        :label="panel.title"
         @open="open"
       />
     </div>

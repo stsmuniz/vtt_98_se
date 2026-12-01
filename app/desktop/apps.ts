@@ -37,6 +37,8 @@ export interface AppDefinition {
   onDesktop?: boolean
   /** Disponível para visitantes sem conta (salas). */
   guestAllowed?: boolean
+  /** Só administradores abrem (e veem) o app. O servidor confere de novo em /api/v1/admin/**. */
+  adminOnly?: boolean
 }
 
 /**
@@ -256,6 +258,129 @@ export const APPS: AppDefinition[] = [
     minSize: { w: 360, h: 460 },
     variant: 'dialog',
     resizable: false,
+  },
+  {
+    id: 'report',
+    title: 'Denunciar',
+    icon: 'warning',
+    component: lazy(() => import('~/components/apps/ReportApp.vue')),
+    // Uma por alvo (a sala, ou cada imagem).
+    instanceKey: props => `${props.roomCode}:${props.imageUrl ?? 'sala'}`,
+    size: { w: 460, h: 460 },
+    minSize: { w: 360, h: 380 },
+    variant: 'dialog',
+    guestAllowed: true,
+  },
+  // ---- Administração (adminOnly) ----
+  {
+    id: 'admin',
+    title: 'Administração',
+    icon: 'computer',
+    component: lazy(() => import('~/components/apps/ControlPanelApp.vue')),
+    defaultProps: { panel: 'admin' },
+    size: { w: 640, h: 400 },
+    minSize: { w: 320, h: 240 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-users',
+    title: 'Usuários',
+    icon: 'users',
+    component: lazy(() => import('~/components/apps/admin/AdminUsersApp.vue')),
+    size: { w: 900, h: 520 },
+    minSize: { w: 480, h: 300 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-user',
+    title: 'Propriedades do usuário',
+    icon: 'properties',
+    component: lazy(() => import('~/components/apps/admin/AdminUserApp.vue')),
+    instanceKey: props => String(props.userId),
+    size: { w: 500, h: 560 },
+    minSize: { w: 420, h: 460 },
+    variant: 'dialog',
+    adminOnly: true,
+  },
+  {
+    id: 'admin-content',
+    title: 'Moderação',
+    icon: 'image',
+    component: lazy(() => import('~/components/apps/admin/AdminContentApp.vue')),
+    // Uma janela por filtro de usuário ("Ver conteúdo" de um usuário abre outra).
+    instanceKey: props => (props.userId ? String(props.userId) : null),
+    titleFor: props => (props.userName ? `Moderação: ${props.userName}` : ''),
+    size: { w: 900, h: 580 },
+    minSize: { w: 520, h: 320 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-reports',
+    title: 'Denúncias',
+    icon: 'warning',
+    component: lazy(() => import('~/components/apps/admin/AdminReportsApp.vue')),
+    size: { w: 900, h: 520 },
+    minSize: { w: 480, h: 300 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-mail',
+    title: 'E-mail',
+    icon: 'mail',
+    component: lazy(() => import('~/components/apps/admin/AdminMailApp.vue')),
+    size: { w: 720, h: 600 },
+    minSize: { w: 480, h: 440 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-announcements',
+    title: 'Avisos do sistema',
+    icon: 'info',
+    component: lazy(() => import('~/components/apps/admin/AdminAnnouncementsApp.vue')),
+    size: { w: 760, h: 460 },
+    minSize: { w: 440, h: 280 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-announcement-form',
+    title: 'Aviso',
+    icon: 'edit',
+    component: lazy(() => import('~/components/apps/admin/AdminAnnouncementFormApp.vue')),
+    instanceKey: props => String(props.announcementId ?? 'novo'),
+    size: { w: 480, h: 480 },
+    minSize: { w: 400, h: 440 },
+    variant: 'dialog',
+    adminOnly: true,
+  },
+  {
+    id: 'admin-stats',
+    title: 'Estatísticas',
+    icon: 'monitor',
+    component: lazy(() => import('~/components/apps/admin/AdminStatsApp.vue')),
+    size: { w: 640, h: 560 },
+    minSize: { w: 420, h: 360 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-audit',
+    title: 'Log de auditoria',
+    icon: 'log',
+    component: lazy(() => import('~/components/apps/admin/AdminAuditApp.vue')),
+    size: { w: 900, h: 520 },
+    minSize: { w: 480, h: 300 },
+    adminOnly: true,
+  },
+  {
+    id: 'admin-prompt',
+    title: 'Administração',
+    icon: 'edit',
+    component: lazy(() => import('~/components/apps/admin/AdminPromptApp.vue')),
+    // Um diálogo por janela dona (o `ownerKey` vem de quem abriu).
+    instanceKey: props => String(props.ownerKey ?? 'desktop'),
+    size: { w: 440, h: 380 },
+    minSize: { w: 360, h: 260 },
+    variant: 'dialog',
+    adminOnly: true,
   },
   {
     id: 'help',

@@ -35,7 +35,7 @@ const toc = [
 </script>
 
 <template>
-  <WebsiteLegalDocument title="Política de Privacidade" version="1.1" effective-date="5 de novembro de 2026" :toc="toc">
+  <WebsiteLegalDocument title="Política de Privacidade" version="1.2" effective-date="1 de dezembro de 2026" :toc="toc">
     <section id="resumo">
       <h2>1. Resumo</h2>
       <div class="legal-summary">
@@ -84,7 +84,21 @@ const toc = [
         temporário. O estado da partida em tempo real (posição dos tokens ainda não salva) fica guardado temporariamente por no
         máximo 6 horas.
       </p>
-      <h3>3.4. O que não coletamos</h3>
+      <h3>3.4. Denúncias</h3>
+      <p>
+        Quem denuncia uma sala ou imagem informa o motivo e, se quiser, uma mensagem e um nome. Guardamos a denúncia, a sala e a
+        imagem denunciadas e, se a pessoa estiver conectada, a conta de quem denunciou. O mestre da sala não fica sabendo quem
+        fez a denúncia.
+      </p>
+      <h3>3.5. Moderação pela equipe</h3>
+      <p>
+        Para apurar denúncias, aplicar os <NuxtLink to="/termos">Termos de Uso</NuxtLink> e dar suporte, membros autorizados da
+        equipe do VTT 98 SE (administradores) podem ver o conteúdo das contas (imagens, nomes, cenas e salas) e os dados de
+        cadastro e de sessão, além de remover conteúdo, suspender contas e enviar e-mails sobre o serviço. Administradores
+        nunca têm acesso à sua senha nem entram na sua conta como se fossem você. Toda ação de moderação fica registrada, com
+        autor, data e motivo.
+      </p>
+      <h3>3.6. O que não coletamos</h3>
       <p>
         Não pedimos CPF, endereço, telefone, dados de pagamento ou localização precisa, e não coletamos dados pessoais sensíveis
         (como origem racial, religião, saúde ou orientação sexual). Pedimos que você também não inclua esse tipo de informação em
@@ -216,7 +230,7 @@ const toc = [
       <ul>
         <li>Toda a comunicação entre seu navegador e nossos servidores é criptografada (HTTPS/TLS).</li>
         <li>Senhas de conta e de sala são armazenadas apenas como <em>hash</em> criptográfico.</li>
-        <li>O banco de dados tem acesso restrito, com bloqueio de acesso externo por regras de segurança em nível de linha (<em>Row Level Security</em>), e cada conteúdo só pode ser lido ou alterado pela conta dona dele.</li>
+        <li>O banco de dados tem acesso restrito, com bloqueio de acesso externo por regras de segurança em nível de linha (<em>Row Level Security</em>), e cada conteúdo só pode ser lido ou alterado pela conta dona dele — com a única exceção da moderação feita pela nossa equipe (item 3.5), sempre registrada.</li>
         <li>Os servidores são operados por provedores de infraestrutura com certificações e práticas reconhecidas de segurança.</li>
         <li>Coletamos o mínimo de dados necessário e eliminamos o que não é mais preciso.</li>
       </ul>
@@ -232,6 +246,7 @@ const toc = [
         <li><strong>Conta, conteúdo e preferências:</strong> enquanto sua conta existir. Ao excluir a conta, apagamos imediatamente seus dados do banco e as imagens que você enviou.</li>
         <li><strong>Sessões de acesso:</strong> até a sessão expirar ou você sair do sistema.</li>
         <li><strong>Estado temporário das salas:</strong> no máximo 6 horas.</li>
+        <li><strong>Denúncias e registro de moderação:</strong> pelo tempo necessário para apurar cada caso e demonstrar as medidas tomadas.</li>
         <li><strong>Diagnóstico técnico:</strong> pelo período limitado de retenção do prestador, apenas o necessário para investigar falhas.</li>
         <li><strong>Cópias de segurança</strong> mantidas pelos provedores de infraestrutura podem conter dados excluídos por um curto período, até serem sobrescritas automaticamente.</li>
       </ul>

@@ -12,6 +12,7 @@
 import { useWindowManager, type WinEntry } from '~~/composables/useWindowManager'
 import { useDesktop } from '~~/composables/useDesktop'
 import { useDialog } from '~~/composables/useDialog'
+import { useAnnouncements } from '~~/composables/useAnnouncements'
 import { menusRegistry } from '~~/composables/useWindow'
 import { parseMenuLabel } from '~/utils/menu'
 import { usePreferences } from '~~/composables/usePreferences'
@@ -21,6 +22,7 @@ const wm = useWindowManager()
 const route = useRoute()
 const desktop = useDesktop()
 const dialog = useDialog()
+const announcements = useAnnouncements()
 const prefs = usePreferences()
 const sounds = useSystemSounds()
 
@@ -100,6 +102,11 @@ const HELP_TOPIC_BY_APP: Record<string, string> = {
   'room-wizard': 'salas', 'image-viewer': 'cenarios', dice: 'dados-e-iniciativa', 'dice-room': 'dados-e-iniciativa',
   settings: 'configuracoes', 'user-account': 'conta',
   'control-panel': 'painel-de-controle', 'status-manager': 'status', 'status-form': 'status',
+  report: 'salas',
+  admin: 'administracao', 'admin-users': 'administracao', 'admin-user': 'administracao', 'admin-content': 'administracao',
+  'admin-reports': 'administracao', 'admin-mail': 'administracao', 'admin-announcements': 'administracao',
+  'admin-announcement-form': 'administracao', 'admin-stats': 'administracao', 'admin-audit': 'administracao',
+  'admin-prompt': 'administracao',
 }
 const HELP_TOPIC_BY_RESOURCE: Record<string, string> = { tokens: 'tokens', documents: 'documentos', scenarios: 'cenarios', scenes: 'cenas-e-editor', rooms: 'salas' }
 const HELP_TOPIC_BY_INLINE: Record<string, string> = { 'tokens-da-cena': 'cenas-e-editor', iniciativa: 'dados-e-iniciativa', 'token-config': 'salas', 'token-atributos': 'tokens' }
@@ -173,6 +180,12 @@ onMounted(() => {
   window.addEventListener('resize', updateDpr)
   // Som de inicialização depois de carregar as preferências (que podem tê-lo desligado).
   prefs.load().then(() => { if (!desktop.isGuest.value) sounds.playStartupOnce() })
+  // Avisos do sistema, depois de saber se é visitante (sessão resolvida).
+  const stopAnnouncements = watch(() => desktop.session.value.isPending, (pending) => {
+    if (pending) return
+    queueMicrotask(() => stopAnnouncements())
+    announcements.showUnseen({ guest: desktop.isGuest.value })
+  }, { immediate: true })
   window.addEventListener('pointerdown', sounds.unlock, { once: true })
   window.addEventListener('keydown', sounds.unlock, { once: true })
   document.body.classList.add('desktop-mode')

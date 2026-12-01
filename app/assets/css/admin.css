@@ -1,0 +1,64 @@
+/*
+ * Layout comum das janelas de Administração (app/components/apps/admin/*): barra de ferramentas,
+ * corpo com barra lateral + lista, barra de status. Importado com <style scoped src>.
+ */
+.admin-window {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: inline-size;
+}
+.admin-toolbar {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--c-shadow);
+  box-shadow: 0 1px var(--c-highlight);
+}
+.admin-label {
+  margin-left: var(--sp-2);
+  font: inherit;
+}
+.admin-search {
+  width: 170px;
+  height: auto;
+  font: inherit;
+}
+.admin-select {
+  height: auto;
+  font: inherit;
+}
+.admin-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--sp-1);
+  box-shadow: var(--bevel-sunken);
+}
+.admin-list {
+  min-width: 0;
+  min-height: 0;
+}
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+}
+.admin-pickbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+}
+@container (max-width: 520px) {
+  .admin-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-body > aside {
+    display: none;
+  }
+}

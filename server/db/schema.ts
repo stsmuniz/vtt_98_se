@@ -91,6 +91,11 @@ export const user = pgTable('user', {
         .defaultNow()
         .$onUpdate(() => new Date())
         .notNull(),
+    // Plugin `admin` do better-auth: papel ('user' | 'admin') e banimento.
+    role: text('role'),
+    banned: boolean('banned').default(false),
+    banReason: text('ban_reason'),
+    banExpires: timestamp('ban_expires', { mode: 'date' }),
 }).enableRLS()
 
 export const session = pgTable(
@@ -107,6 +112,8 @@ export const session = pgTable(
             .notNull(),
         ipAddress: text('ip_address'),
         userAgent: text('user_agent'),
+        /** Plugin `admin` (impersonar). Sem uso: a ação está desligada nas permissões. */
+        impersonatedBy: text('impersonated_by'),
         userId: text('user_id')
             .notNull()
             .references(() => user.id, { onDelete: 'cascade' }),
@@ -338,6 +345,75 @@ export const userPreferencesTable = pgTable('user_preferences', {
     updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true })
         .defaultNow()
         .$onUpdate(() => new Date())
+        .notNull(),
+}).enableRLS()
+
+export type ReportTargetType = 'room' | 'image' | 'user'
+export type ReportReason = 'inappropriate' | 'copyright' | 'harassment' | 'spam' | 'other'
+export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+export type AnnouncementSeverity = 'info' | 'warning'
+
+/** Registro de toda ação de administrador que altera algo (quem, o quê, em quem, quando). */
+export const adminAuditLogTable = pgTable('admin_audit_log', {
+    id: serial('id').primaryKey(),
+    adminId: text('admin_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    /** Cópia do nome do admin: o registro continua legível se a conta dele for excluída. */
+    adminName: text('admin_name').notNull(),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    /** Descrição legível do alvo no momento da ação (ex.: e-mail do usuário, nome do token). */
+    targetLabel: text('target_label'),
+    details: jsonb('details').$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}, (table) => [
+    index('admin_audit_log_created_at_idx').on(table.createdAt),
+    index('admin_audit_log_admin_id_idx').on(table.adminId),
+]).enableRLS()
+
+/** Denúncia feita por usuário ou visitante de sala (sala ou imagem da mesa). */
+export const reportsTable = pgTable('reports', {
+    id: serial('id').primaryKey(),
+    targetType: text('target_type').notNull().$type<ReportTargetType>(),
+    roomCode: text('room_code'),
+    imageUrl: text('image_url'),
+    /** Usuário denunciado (dono da sala), resolvido no servidor. */
+    targetUserId: text('target_user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    reason: text('reason').notNull().$type<ReportReason>(),
+    message: text('message'),
+    reporterUserId: text('reporter_user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    reporterName: text('reporter_name'),
+    status: text('status').notNull().default('open').$type<ReportStatus>(),
+    resolvedBy: text('resolved_by')
+        .references(() => user.id, { onDelete: 'set null' }),
+    resolvedAt: timestamp('resolved_at', { mode: 'date', withTimezone: true }),
+    resolutionNote: text('resolution_note'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}, (table) => [
+    index('reports_status_idx').on(table.status, table.createdAt),
+]).enableRLS()
+
+/** Aviso do sistema mostrado a todos ao entrar (manutenção, novidades). */
+export const announcementsTable = pgTable('announcements', {
+    id: serial('id').primaryKey(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    severity: text('severity').notNull().default('info').$type<AnnouncementSeverity>(),
+    startsAt: timestamp('starts_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    endsAt: timestamp('ends_at', { mode: 'date', withTimezone: true }),
+    createdBy: text('created_by')
+        .references(() => user.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
         .notNull(),
 }).enableRLS()
 

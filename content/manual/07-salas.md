@@ -80,3 +80,7 @@ Tudo o que o mestre faz — mover, girar, duplicar, ajustar atributos, desenhar 
 ## Nomes repetidos
 
 Ao adicionar vários tokens iguais (por exemplo, três goblins), o sistema numera cada um — `Goblin #1`, `Goblin #2`, `Goblin #3` — para ficarem fáceis de distinguir na iniciativa e nos atributos.
+
+## Denunciar uma sala ou imagem
+
+Se você está numa sala como jogador ou visitante e encontra algo impróprio, ofensivo ou que viole direitos autorais, avise a equipe do VTT 98 SE: use **Ferramentas > Denunciar sala...** ou clique com o botão direito numa imagem da mesa e escolha **Denunciar imagem...**. Escolha o motivo e, se quiser, conte o que aconteceu. Não é preciso ter conta. O mestre da sala não fica sabendo quem denunciou.
