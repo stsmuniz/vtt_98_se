@@ -2,7 +2,7 @@
 /**
  * Tela de logon do VTT 98 SE (login e cadastro): nuvens, logo e uma caixa de
  * diálogo no estilo "Bem-vindo ao Windows". O conteúdo (campos) vem no slot
- * padrão; os botões, no slot `buttons`. Enter envia o formulário.
+ * padrão; os botões, no slot `buttons`; o login social, no slot `social`. Enter envia o formulário.
  * Fechar a caixa (X) equivale a Cancelar e volta ao site.
  */
 import type { IconName } from '~/utils/icons'
@@ -39,6 +39,7 @@ const emit = defineEmits<{ submit: [] }>()
           <div class="logon-buttons">
             <slot name="buttons" />
           </div>
+          <slot name="social" />
           <p v-if="$slots.footer" class="logon-footer">
             <slot name="footer" />
           </p>

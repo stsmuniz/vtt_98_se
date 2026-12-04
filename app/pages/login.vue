@@ -14,6 +14,10 @@
       <button id="register" type="button" :disabled="isSubmitting" @click="navigateTo(registerLink)">Registrar…</button>
     </template>
 
+    <template #social>
+      <AuthSocialButtons :callback-url="socialCallback" :error-callback-url="socialErrorCallback" :disabled="isSubmitting" />
+    </template>
+
     <template #footer>
       <NuxtLink :to="forgotLink">Esqueci minha senha</NuxtLink>
     </template>
@@ -24,6 +28,7 @@ import { useDialog } from "~~/composables/useDialog";
 import {authClient} from "~~/lib/auth-client.ts";
 import {useLoadingWindow} from "~~/composables/useLoadingWindow";
 import { authErrorMessage } from "~~/lib/authErrors";
+import { socialErrorMessage } from "~~/lib/socialProviders";
 
 useSeoMeta({
   title: 'Entrar - VTT 98 SE',
@@ -53,9 +58,24 @@ const redirectTarget = computed(() => {
 
 const err = ref<string|null>(null)
 
+// Login social: na volta, sucesso vai para o destino; erro volta para cá com ?error=<código>.
+const socialCallback = computed(() => redirectTarget.value)
+const socialErrorCallback = computed(() => redirectQuery.value ? `/login?redirect=${encodeURIComponent(redirectQuery.value)}` : '/login')
+
 // Depois de excluir a conta, o usuário cai aqui com ?conta=excluida.
 onMounted(() => {
   if (route.query.conta === 'excluida') useDialog().alert('Sua conta foi excluída. Obrigado por ter usado o VTT 98 SE.', { title: 'Conta excluída' })
+})
+
+// Volta do login social com erro (?error=): explica e tira o código da URL.
+onMounted(() => {
+  const code = route.query.error
+  if (typeof code !== 'string') return
+  const description = typeof route.query.error_description === 'string' ? route.query.error_description : undefined
+  const message = socialErrorMessage(code, description)
+  const { error: _e, error_description: _d, ...query } = route.query
+  navigateTo({ query }, { replace: true })
+  if (message) err.value = message
 })
 
 // Erros aparecem numa caixa de mensagem (DesktopDialogHost, em app.vue).

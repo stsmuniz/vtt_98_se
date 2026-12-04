@@ -19,6 +19,10 @@
       <button type="button" :disabled="isSubmitting" @click="navigateTo('/')">Cancelar</button>
       <button id="register" type="button" :disabled="isSubmitting" @click="navigateTo(loginLink)">Entrar…</button>
     </template>
+
+    <template #social>
+      <AuthSocialButtons :callback-url="socialCallback" :error-callback-url="socialErrorCallback" :disabled="isSubmitting" />
+    </template>
   </AuthLogonScreen>
 </template>
 <script setup lang="ts">
@@ -26,6 +30,7 @@ import { useDialog } from "~~/composables/useDialog";
 import { authClient } from "@@/lib/auth-client.ts";
 import { useLoadingWindow } from "~~/composables/useLoadingWindow";
 import { authErrorMessage } from "~~/lib/authErrors";
+import { socialErrorMessage } from "~~/lib/socialProviders";
 
 useSeoMeta({
   title: 'Criar Conta - VTT 98 SE',
@@ -49,6 +54,21 @@ const redirectQuery = computed(() => {
 const loginLink = computed(() => redirectQuery.value ? `/login?redirect=${encodeURIComponent(redirectQuery.value)}` : '/login')
 
 const err = ref<string|null>(null)
+
+// Login social: entrar pela primeira vez já cria a conta. Erros voltam para cá com ?error=<código>.
+const socialCallback = computed(() => redirectQuery.value || '/dashboard')
+const socialErrorCallback = computed(() => redirectQuery.value ? `/register?redirect=${encodeURIComponent(redirectQuery.value)}` : '/register')
+
+// Volta do login social com erro (?error=): explica e tira o código da URL.
+onMounted(() => {
+  const code = route.query.error
+  if (typeof code !== 'string') return
+  const description = typeof route.query.error_description === 'string' ? route.query.error_description : undefined
+  const message = socialErrorMessage(code, description)
+  const { error: _e, error_description: _d, ...query } = route.query
+  navigateTo({ query }, { replace: true })
+  if (message) err.value = message
+})
 
 // Erros aparecem numa caixa de mensagem (DesktopDialogHost, em app.vue).
 watch(err, async (message) => {

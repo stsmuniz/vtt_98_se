@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins/admin";
 import { adminAccessControl, adminRoles } from "../../lib/adminAccess";
@@ -8,6 +8,7 @@ import * as schema from "../db/schema"
 import { sendPasswordResetMail, sendVerificationMail } from "./mailer"
 import { collectUserAssets, purgeUserAssets, type UserAssets } from "./accountCleanup"
 import { consumeRateLimit } from "./rateLimit"
+import { socialProviderCredentials } from "./socialProviders"
 
 const db = useDrizzle()
 
@@ -43,8 +44,73 @@ export function trustedOrigins(): string[] {
     return [...new Set(candidates.map(asOrigin).filter((o): o is string => Boolean(o)))]
 }
 
+/**
+ * Login social (Google, Discord, Facebook, X/Twitter): só entram os provedores com
+ * `<PROVEDOR>_CLIENT_ID` e `<PROVEDOR>_CLIENT_SECRET` definidos. URL de retorno a cadastrar no
+ * console de cada provedor: `https://<domínio>/api/auth/callback/<google|discord|facebook|twitter>`.
+ * `requireEmailVerification`: a mesma regra do e-mail/senha — sem e-mail confirmado não há sessão.
+ * Google e X só devolvem e-mail confirmado; o Facebook nunca diz que confirmou e o Discord às vezes
+ * não confirmou: nesses casos o better-auth manda o nosso e-mail de confirmação e volta com
+ * `?error=email_not_verified`.
+ */
+function socialProviders() {
+    const creds = socialProviderCredentials()
+    const base = { requireEmailVerification: true }
+    return {
+        ...(creds.google && { google: { ...creds.google, ...base, prompt: 'select_account' as const } }),
+        ...(creds.discord && { discord: { ...creds.discord, ...base } }),
+        ...(creds.facebook && { facebook: { ...creds.facebook, ...base } }),
+        ...(creds.twitter && {
+            twitter: {
+                ...creds.twitter,
+                ...base,
+                // Sem e-mail confirmado no X o better-auth inventa um "@twitter.placeholder.invalid"
+                // (e mandaria a confirmação para ele). E-mail vazio faz o retorno falhar com
+                // `email_not_found`, que a tela de entrada explica.
+                mapProfileToUser: (profile: { data: { email?: string } }) => ({ email: profile.data.email ?? '' }),
+            },
+        }),
+    }
+}
+
+/**
+ * baseURL dinâmico: com BETTER_AUTH_URL fixo, entrar pelo Google em vtt98se.com.br quando a env
+ * aponta para outro domínio (www., *.vercel.app) quebrava — o cookie de estado do OAuth fica no
+ * domínio da página e o retorno do provedor caía no outro, sem ele. Agora as URLs (retorno do OAuth,
+ * links dos e-mails) usam o domínio da própria requisição, se ele estiver entre as origens
+ * confiáveis; senão (ou sem requisição, ex.: e-mail disparado pelo admin), BETTER_AUTH_URL.
+ */
+function baseURLConfig() {
+    const hosts = trustedOrigins().map((o) => { try { return new URL(o).host } catch { return null } })
+    const allowedHosts = [...new Set(hosts.filter((h): h is string => Boolean(h)))]
+    const onVercel = Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== 'development'
+    return {
+        allowedHosts,
+        fallback: process.env.BETTER_AUTH_URL,
+        protocol: onVercel ? 'https' as const : 'auto' as const,
+    }
+}
+
+/** Conta só com login social (sem senha) precisa de um login recente para ser excluída. */
+const RECENT_LOGIN_MS = 10 * 60 * 1000
+
 export const auth = betterAuth({
+    baseURL: baseURLConfig(),
     trustedOrigins: trustedOrigins(),
+    socialProviders: socialProviders(),
+    // Erros do OAuth sem errorCallbackURL conhecido (ex.: estado expirado/ausente) iam para a página
+    // crua /api/auth/error; a tela de entrada traduz o ?error= (socialErrorMessage).
+    onAPIError: { errorURL: '/login' },
+    account: {
+        accountLinking: {
+            enabled: true,
+            // Entrar com um provedor cujo e-mail é o de uma conta existente só conecta as duas se o
+            // provedor confirmou o e-mail e a conta local também está confirmada (padrão do better-auth).
+            // Conectar pela janela da conta (usuário já logado) aceita e-mail diferente — é comum o
+            // e-mail do Discord não ser o mesmo.
+            allowDifferentEmails: true,
+        },
+    },
     // Limite de tentativas (login, cadastro, redefinir senha...). O padrão do better-auth guarda a
     // contagem em memória, que não é compartilhada entre as instâncias serverless da Vercel — cada
     // instância nova zerava o contador. Aqui o contador vive no Upstash (server/utils/rateLimit.ts),
@@ -60,12 +126,24 @@ export const auth = betterAuth({
     hooks: {
         // Excluir conta exige a senha NO SERVIDOR. Sem isso o better-auth aceita o pedido sem
         // senha quando a sessão é recente (menos de 1 dia): quem pegasse um navegador logado
-        // apagaria a conta com uma requisição. O cliente já manda a senha sempre.
+        // apagaria a conta com uma requisição. O cliente manda a senha sempre que a conta tem uma.
+        // Conta sem senha (só login social): em vez da senha, exige ter entrado há pouco
+        // (RECENT_LOGIN_MS) — o "1 dia" do better-auth deixaria o mesmo buraco.
         before: createAuthMiddleware(async (ctx) => {
             if (ctx.path !== '/delete-user') return
             const password = (ctx.body as { password?: unknown } | undefined)?.password
-            if (typeof password !== 'string' || !password) {
+            if (typeof password === 'string' && password) return
+            const session = await getSessionFromCtx(ctx)
+            if (!session) return // a própria rota responde 401
+            const credential = await ctx.context.internalAdapter.findCredentialAccount(session.user.id)
+            if (credential?.password) {
                 throw new APIError('BAD_REQUEST', { message: 'Informe a sua senha para excluir a conta.' })
+            }
+            if (Date.now() - new Date(session.session.createdAt).getTime() > RECENT_LOGIN_MS) {
+                throw new APIError('FORBIDDEN', {
+                    code: 'RECENT_LOGIN_REQUIRED',
+                    message: 'Por segurança, saia e entre de novo e, em até 10 minutos, tente excluir a conta outra vez.',
+                })
             }
         }),
     },
@@ -105,9 +183,9 @@ export const auth = betterAuth({
         },
     },
     user: {
-        // Excluir conta (Usuário > Excluir conta). O cliente sempre envia a senha
+        // Excluir conta (Usuário > Excluir conta). O cliente envia a senha
         // (authClient.deleteUser({ password })), que o better-auth confere — e o hook
-        // `before` acima recusa o pedido sem senha. As
+        // `before` acima recusa o pedido sem senha (ou, em conta só social, sem login recente). As
         // linhas do banco são apagadas pelo ON DELETE CASCADE; imagens do Blob e
         // salas no Redis são limpas pelos hooks abaixo.
         deleteUser: {
