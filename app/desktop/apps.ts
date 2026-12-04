@@ -254,7 +254,7 @@ export const APPS: AppDefinition[] = [
     title: 'Conta do usuário',
     icon: 'users',
     component: lazy(() => import('~/components/apps/UserAccountApp.vue')),
-    size: { w: 480, h: 540 },
+    size: { w: 560, h: 540 },
     minSize: { w: 360, h: 460 },
     variant: 'dialog',
     resizable: false,
