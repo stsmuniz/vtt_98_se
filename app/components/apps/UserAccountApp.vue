@@ -257,7 +257,7 @@ const nameId = useId()
           <p v-if="accountsLoaded && !providerRows.length" class="plain">Nenhum serviço de login está disponível no momento.</p>
           <ul v-else class="provider-list" data-test="account-providers">
             <li v-for="p in providerRows" :key="p.id">
-              <span>{{ p.label }}</span>
+              <span class="provider-name"><UiIcon :name="`social-${p.id}`" :size="16" />{{ p.label }}</span>
               <span class="provider-status">{{ p.account ? 'Conectada' : 'Não conectada' }}</span>
               <button v-if="p.account" type="button" :data-provider="p.id" @click="disconnect(p.account)">Desconectar</button>
               <button v-else type="button" :data-provider="p.id" :disabled="!p.enabled" @click="connect(p.id)">Conectar…</button>
@@ -366,6 +366,11 @@ const nameId = useId()
 }
 .provider-list button {
   min-width: 110px;
+}
+.provider-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
 .provider-status {
   color: var(--c-shadow);
