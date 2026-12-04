@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins/admin";
 import { adminAccessControl, adminRoles } from "../../lib/adminAccess";
@@ -52,10 +52,22 @@ export function trustedOrigins(): string[] {
  * Google e X só devolvem e-mail confirmado; o Facebook nunca diz que confirmou e o Discord às vezes
  * não confirmou: nesses casos o better-auth manda o nosso e-mail de confirmação e volta com
  * `?error=email_not_verified`.
+ *
+ * "Conectar…" (linkSocial, usuário já logado) é diferente: o better-auth recusa ligar uma conta
+ * cujo e-mail o provedor não deu como confirmado ("untrusted provider"), o que impediria para
+ * sempre conectar o Facebook. Ali o e-mail do provedor não é usado para nada (allowDifferentEmails,
+ * e o e-mail do usuário não muda), então `verifiedOnExplicitLink` o dá como confirmado só nesse
+ * fluxo. O `link` do state é gravado pelo servidor a partir da sessão, não vem do cliente. Não
+ * usamos `trustedProviders`, que valeria também para o login e para a ligação implícita por e-mail.
  */
+async function verifiedOnExplicitLink(): Promise<{ emailVerified?: true }> {
+    const state = await getOAuthState()
+    return state?.link ? { emailVerified: true } : {}
+}
+
 function socialProviders() {
     const creds = socialProviderCredentials()
-    const base = { requireEmailVerification: true }
+    const base = { requireEmailVerification: true, mapProfileToUser: verifiedOnExplicitLink }
     return {
         ...(creds.google && { google: { ...creds.google, ...base, prompt: 'select_account' as const } }),
         ...(creds.discord && { discord: { ...creds.discord, ...base } }),
@@ -67,7 +79,10 @@ function socialProviders() {
                 // Sem e-mail confirmado no X o better-auth inventa um "@twitter.placeholder.invalid"
                 // (e mandaria a confirmação para ele). E-mail vazio faz o retorno falhar com
                 // `email_not_found`, que a tela de entrada explica.
-                mapProfileToUser: (profile: { data: { email?: string } }) => ({ email: profile.data.email ?? '' }),
+                mapProfileToUser: async (profile: { data: { email?: string } }) => ({
+                    email: profile.data.email ?? '',
+                    ...await verifiedOnExplicitLink(),
+                }),
             },
         }),
     }

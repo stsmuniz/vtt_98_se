@@ -68,7 +68,8 @@ onUnmounted(() => window.removeEventListener('pageshow', onPageShow))
         :disabled="disabled || busy"
         @click="signIn(p.id)"
       >
-        {{ p.label }}
+        <UiIcon :name="`social-${p.id}`" :size="16" />
+        <span>{{ p.label }}</span>
       </button>
     </div>
     <p class="social-note">
@@ -80,10 +81,21 @@ onUnmounted(() => window.removeEventListener('pageshow', onPageShow))
 </template>
 
 <style scoped>
+/* Um botão por linha, centralizados e todos da mesma largura (os ícones ficam alinhados). */
 .social-buttons {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.social-buttons button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 200px;
+  min-height: 32px;
+  padding: var(--sp-2) var(--sp-4);
 }
 .social-note {
   margin: 0;

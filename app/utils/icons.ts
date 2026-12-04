@@ -66,6 +66,11 @@ const CUSTOM_ICONS = {
   'draw-redo': '/assets/icons/draw/draw-redo.png',
   'draw-colors': '/assets/icons/draw/draw-colors.png',
   'draw-clear': '/assets/icons/draw/draw-clear.png',
+  // Marcas dos provedores de login social, redesenhadas em 16×16 (ver public/assets/icons/social/ATTRIBUTION.md).
+  'social-google': '/assets/icons/social/google.png',
+  'social-discord': '/assets/icons/social/discord.png',
+  'social-facebook': '/assets/icons/social/facebook.png',
+  'social-twitter': '/assets/icons/social/x.png',
 } as const
 
 export type Chicago95Icon = (typeof CHICAGO95_ICONS)[number]
