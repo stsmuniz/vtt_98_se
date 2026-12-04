@@ -102,6 +102,9 @@ export const auth = betterAuth({
     // crua /api/auth/error; a tela de entrada traduz o ?error= (socialErrorMessage).
     onAPIError: { errorURL: '/login' },
     account: {
+        // Os tokens de acesso dos provedores não são usados pelo app, mas o better-auth os guarda na
+        // tabela `account`: ficam criptografados (com BETTER_AUTH_SECRET), como diz a Política de Privacidade.
+        encryptOAuthTokens: true,
         accountLinking: {
             enabled: true,
             // Entrar com um provedor cujo e-mail é o de uma conta existente só conecta as duas se o

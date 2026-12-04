@@ -35,7 +35,7 @@ const toc = [
 </script>
 
 <template>
-  <WebsiteLegalDocument title="Política de Privacidade" version="1.2" effective-date="1 de dezembro de 2026" :toc="toc">
+  <WebsiteLegalDocument title="Política de Privacidade" version="1.3" effective-date="4 de dezembro de 2026" :toc="toc">
     <section id="resumo">
       <h2>1. Resumo</h2>
       <div class="legal-summary">
@@ -43,7 +43,7 @@ const toc = [
         <ul>
           <li><strong>Não vendemos, não alugamos e não cedemos seus dados</strong> a ninguém.</li>
           <li><strong>Não usamos seus dados para marketing</strong> de nenhuma forma: não há anúncios, newsletters promocionais nem criação de perfis.</li>
-          <li>Coletamos apenas o necessário para o VTT 98 SE funcionar: nome, e-mail, senha (guardada de forma irreversível) e o conteúdo que você cria.</li>
+          <li>Coletamos apenas o necessário para o VTT 98 SE funcionar: nome, e-mail, senha (guardada de forma irreversível) e o conteúdo que você cria. Se preferir entrar com Google, Discord, Facebook ou X, recebemos desse serviço só o seu nome, o seu e-mail e a sua foto de perfil — e nunca publicamos nada em seu nome.</li>
           <li>Os dados ficam em servidores protegidos, com conexão criptografada e acesso restrito.</li>
           <li>Tratamos seus dados de acordo com a <strong>Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018)</strong>.</li>
           <li>Você pode consultar, corrigir ou excluir seus dados a qualquer momento — inclusive apagando a conta pelo próprio sistema.</li>
@@ -69,6 +69,16 @@ const toc = [
       <h3>3.1. Dados que você nos fornece</h3>
       <ul>
         <li><strong>Cadastro:</strong> nome, endereço de e-mail e senha. A senha nunca é armazenada em texto: guardamos apenas um <em>hash</em> criptográfico, que não permite recuperá-la.</li>
+        <li>
+          <strong>Login com outro serviço (opcional):</strong> se você entrar com Google, Discord, Facebook ou X (Twitter),
+          recebemos desse serviço, com a sua autorização, o identificador da sua conta nele, seu nome, seu e-mail (e se ele já
+          foi confirmado) e sua foto de perfil, além das chaves de acesso que o serviço emite no login (guardadas
+          criptografadas). Usamos esses dados apenas para criar a sua conta e reconhecer você nas próximas entradas: não
+          publicamos nada em seu nome, não lemos suas mensagens, contatos ou amigos e não usamos as chaves de acesso para
+          nenhuma outra finalidade. Uma conta criada assim pode não ter senha. Você pode desconectar o serviço em
+          <strong>Iniciar &gt; Usuário &gt; Contas conectadas</strong> e também remover a autorização nas configurações do
+          próprio serviço.
+        </li>
         <li><strong>Conteúdo do jogo:</strong> imagens que você envia (tokens, documentos e cenários), nomes, tags, atributos de personagens, cenas, salas, ordem de iniciativa e, se você definir, a senha de uma sala (também guardada apenas como <em>hash</em>).</li>
         <li><strong>Preferências:</strong> configurações da interface, como papel de parede, escala da tela, sons e modo de exibição das pastas.</li>
       </ul>
@@ -120,7 +130,7 @@ const toc = [
           <tbody>
             <tr>
               <td>Criar e manter sua conta, autenticar seu acesso e oferecer as funcionalidades do VTT (tokens, cenários, cenas, salas)</td>
-              <td>Cadastro, conteúdo do jogo, preferências</td>
+              <td>Cadastro (inclusive os dados recebidos no login com outro serviço), conteúdo do jogo, preferências</td>
               <td>Execução de contrato — os Termos de Uso (inciso V)</td>
             </tr>
             <tr>
@@ -198,6 +208,11 @@ const toc = [
         </table>
       </div>
       <p>
+        Se você escolher entrar com <strong>Google, Discord, Facebook ou X</strong>, esse serviço fica sabendo, no momento do
+        login, que você usa o VTT 98 SE, e trata os seus dados segundo a política de privacidade dele. Esses serviços não são
+        nossos operadores: não enviamos a eles nenhum dado da sua conta nem do conteúdo que você cria.
+      </p>
+      <p>
         Além disso, podemos fornecer dados a autoridades públicas quando houver <strong>ordem judicial ou requisição legal</strong>,
         ou quando necessário para apurar e denunciar crimes, conforme descrito nos
         <NuxtLink to="/termos">Termos de Uso</NuxtLink>.
@@ -244,6 +259,7 @@ const toc = [
       <h2>10. Por quanto tempo guardamos seus dados</h2>
       <ul>
         <li><strong>Conta, conteúdo e preferências:</strong> enquanto sua conta existir. Ao excluir a conta, apagamos imediatamente seus dados do banco e as imagens que você enviou.</li>
+        <li><strong>Contas conectadas (login com outro serviço):</strong> até você desconectá-las ou excluir a conta.</li>
         <li><strong>Sessões de acesso:</strong> até a sessão expirar ou você sair do sistema.</li>
         <li><strong>Estado temporário das salas:</strong> no máximo 6 horas.</li>
         <li><strong>Denúncias e registro de moderação:</strong> pelo tempo necessário para apurar cada caso e demonstrar as medidas tomadas.</li>
@@ -270,9 +286,25 @@ const toc = [
       </ul>
       <p>
         Você pode alterar seu nome e <strong>excluir sua conta diretamente no sistema</strong>, em
-        <strong>Iniciar &gt; Usuário</strong> (a exclusão pede sua senha e apaga na hora todos os seus dados e imagens).
-        Para os demais pedidos, escreva para <a href="mailto:privacidade@vtt98se.com.br">privacidade@vtt98se.com.br</a>
+        <strong>Iniciar &gt; Usuário</strong> (a exclusão pede sua senha — ou, numa conta sem senha, que você tenha entrado
+        há menos de 10 minutos — e apaga na hora todos os seus dados e imagens). Para os demais pedidos, escreva para <a href="mailto:privacidade@vtt98se.com.br">privacidade@vtt98se.com.br</a>
         a partir do e-mail cadastrado. Responderemos em até 15 dias.
+      </p>
+      <h3 id="exclusao-de-dados">Como excluir seus dados</h3>
+      <p>
+        Para apagar a sua conta e todos os dados ligados a ela — inclusive os recebidos do Google, do Discord, do Facebook ou
+        do X:
+      </p>
+      <ol>
+        <li>entre no VTT 98 SE, do jeito que você costuma entrar;</li>
+        <li>abra <strong>Iniciar &gt; Usuário</strong> e vá à aba <strong>Excluir conta</strong>;</li>
+        <li>confirme a exclusão. Os dados e as imagens são apagados na hora.</li>
+      </ol>
+      <p>
+        Se não conseguir entrar, peça a exclusão por e-mail para
+        <a href="mailto:privacidade@vtt98se.com.br">privacidade@vtt98se.com.br</a>, a partir do e-mail da conta. Remover o
+        VTT 98 SE nas configurações do Facebook (ou de outro serviço) impede novos acessos por ele, mas não apaga a sua conta
+        aqui: para isso, siga os passos acima.
       </p>
     </section>
 
@@ -300,7 +332,8 @@ const toc = [
       <h2>13. Cookies e armazenamento local</h2>
       <p>
         Usamos apenas um <strong>cookie essencial de sessão</strong>, que mantém você conectado depois de entrar no sistema. Sem ele, o
-        login não funciona. Também podemos guardar preferências da interface no armazenamento local do seu navegador, para que a
+        login não funciona. Durante o login com outro serviço (Google, Discord, Facebook ou X) usamos ainda um cookie
+        temporário, que dura poucos minutos e protege o processo contra fraudes. Também podemos guardar preferências da interface no armazenamento local do seu navegador, para que a
         tela abra do jeito que você deixou. Não usamos cookies de publicidade nem de rastreamento de terceiros, e as estatísticas de
         acesso são coletadas sem cookies.
       </p>
