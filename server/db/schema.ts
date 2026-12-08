@@ -2,7 +2,7 @@ import { relations, sql } from 'drizzle-orm'
 import type { StoredPreferences } from '../../lib/preferences'
 import type { TokenStatusEntry } from '../../lib/tokenStatuses'
 import type { SceneDrawing } from '../../lib/drawings'
-import { boolean, index, integer, jsonb, pgTable, serial, text, timestamp, unique } from 'drizzle-orm/pg-core'
+import { bigserial, boolean, index, integer, jsonb, pgTable, serial, text, timestamp, unique } from 'drizzle-orm/pg-core'
 
 export type { SceneDrawing } from '../../lib/drawings'
 
@@ -417,7 +417,73 @@ export const announcementsTable = pgTable('announcements', {
         .notNull(),
 }).enableRLS()
 
-export const userRelations = relations(user, ({ many, one }) => ({
+/** Valor aceito em `analytics_events.props`: nunca nome, e-mail, texto livre ou IP. */
+export type AnalyticsProps = Record<string, string | number | boolean>
+
+/** Evento de uso do produto (medição do funil). Retenção de 180 dias (job diário, FT7). */
+export const analyticsEventsTable = pgTable('analytics_events', {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    ts: timestamp('ts', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    type: text('type').notNull(),
+    /** SET NULL: a conta excluída vira evento anônimo (a contagem histórica não muda). */
+    userId: text('user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    /** UUID aleatório do navegador (localStorage `vtt98_anon`); nunca e-mail, nome ou IP. */
+    anonId: text('anon_id'),
+    roomId: integer('room_id')
+        .references(() => roomsTable.id, { onDelete: 'set null' }),
+    props: jsonb('props').$type<AnalyticsProps>().notNull().default({}),
+}, (table) => [
+    index('analytics_events_type_ts_idx').on(table.type, table.ts),
+    index('analytics_events_user_ts_idx').on(table.userId, table.ts),
+    index('analytics_events_room_ts_idx').on(table.roomId, table.ts),
+]).enableRLS()
+
+/** Primeiro toque (origem) de cada conta, gravado na criação do usuário. */
+export const userAcquisitionTable = pgTable('user_acquisition', {
+    userId: text('user_id')
+        .primaryKey()
+        .references(() => user.id, { onDelete: 'cascade' }),
+    utmSource: text('utm_source'),
+    utmMedium: text('utm_medium'),
+    utmCampaign: text('utm_campaign'),
+    /** `?ref=` de parceiros/criadores. */
+    ref: text('ref'),
+    referrerHost: text('referrer_host'),
+    landingPath: text('landing_path'),
+    firstSeenAt: timestamp('first_seen_at', { mode: 'date', withTimezone: true }),
+    /** credential | google | discord | facebook | twitter */
+    method: text('method'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}).enableRLS()
+
+/** Sessão de jogo numa sala: aberta enquanto houver ticks do mestre (ver `roomSessions.ts`). */
+export const roomSessionsTable = pgTable('room_sessions', {
+    id: serial('id').primaryKey(),
+    /** SET NULL: excluir a sala não apaga o histórico de sessões. */
+    roomId: integer('room_id')
+        .references(() => roomsTable.id, { onDelete: 'set null' }),
+    /** Cópia de rooms.user_id no início da sessão. */
+    ownerId: text('owner_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    startedAt: timestamp('started_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    lastTickAt: timestamp('last_tick_at', { mode: 'date', withTimezone: true }).notNull(),
+    maxParticipants: integer('max_participants').notNull().default(1),
+    minutesWith2plus: integer('minutes_with_2plus').notNull().default(0),
+    qualifiedAt: timestamp('qualified_at', { mode: 'date', withTimezone: true }),
+    isDemo: boolean('is_demo').notNull().default(false),
+}, (table) => [
+    index('room_sessions_room_tick_idx').on(table.roomId, table.lastTickAt),
+    index('room_sessions_qualified_idx').on(table.qualifiedAt),
+]).enableRLS()
+
+export const userRelations =relations(user, ({ many, one }) => ({
     sessions: many(session),
     accounts: many(account),
     tokens: many(tokensTable),

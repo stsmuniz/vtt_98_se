@@ -5,7 +5,7 @@ Guia técnico (v2, 07/12/2026) dividido em fases. Comece pela [visão geral](00-
 | Fase | Arquivo | Semanas | Portão | Situação |
 | --- | --- | --- | --- | --- |
 | FT1 | [Rede de segurança](FT1-rede-de-seguranca.md) | 1 (07/12 a 13/12) | A | 🟨 em andamento |
-| FT2 | [Medição e funil](FT2-medicao.md) | 1 a 2 (até 20/12) | A | ⬜ não iniciada |
+| FT2 | [Medição e funil](FT2-medicao.md) | 1 a 2 (até 20/12) | A | 🟨 em andamento |
 | FT3 | [Proteções de custo](FT3-protecoes-de-custo.md) | 2 (14/12 a 20/12) | A | ⬜ não iniciada |
 | FT4 | [Kit Inicial e Sala de Exemplo](FT4-sala-de-exemplo.md) | 3 (21/12 a 27/12, margem até 03/01) | A | ⬜ não iniciada |
 | **Portão A** | Roteiro na seção 5 da visão geral | fim da semana 3 | — | ⬜ |
@@ -32,7 +32,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [ ] T4.0 Linha de base de consumo (decisão sobre a T4.8 registrada abaixo) — passo 1 feito em 07/12/2026: função única, 2048 MB, 300 s, iad1 (detalhes e a questão da região na FT1); falta a sessão real
 
 ### FT2 — Medição e funil
-- [ ] T1.1 Tabelas de medição
+- [x] T1.1 Tabelas de medição — 08/12/2026: migração `0008_analytics` (`analytics_events`, `user_acquisition`, `room_sessions`, com RLS) aplicada no local e no Supabase; insert/delete revertido nos dois, conferindo o SET NULL/CASCADE das FKs
 - [ ] T1.3 Helper, endpoint e `trackServer`
 - [ ] T1.2 Catálogo e instrumentação mínima
 - [ ] T1.4 Primeiro toque (UTM)

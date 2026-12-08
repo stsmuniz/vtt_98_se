@@ -1,5 +1,5 @@
 const { relations, sql } = require('drizzle-orm')
-const { boolean, index, integer, jsonb, pgTable, serial, text, timestamp, unique } = require('drizzle-orm/pg-core')
+const { bigserial, boolean, index, integer, jsonb, pgTable, serial, text, timestamp, unique } = require('drizzle-orm/pg-core')
 
 const user = pgTable('user', {
   id: text('id').primaryKey(),
@@ -305,7 +305,67 @@ const announcementsTable = pgTable('announcements', {
         .notNull(),
 }).enableRLS()
 
+/** Evento de uso do produto (medição do funil). Retenção de 180 dias (job diário, FT7). */
+const analyticsEventsTable = pgTable('analytics_events', {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    ts: timestamp('ts', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    type: text('type').notNull(),
+    userId: text('user_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    anonId: text('anon_id'),
+    roomId: integer('room_id')
+        .references(() => roomsTable.id, { onDelete: 'set null' }),
+    props: jsonb('props').notNull().default({}),
+}, (table) => [
+    index('analytics_events_type_ts_idx').on(table.type, table.ts),
+    index('analytics_events_user_ts_idx').on(table.userId, table.ts),
+    index('analytics_events_room_ts_idx').on(table.roomId, table.ts),
+]).enableRLS()
+
+/** Primeiro toque (origem) de cada conta, gravado na criação do usuário. */
+const userAcquisitionTable = pgTable('user_acquisition', {
+    userId: text('user_id')
+        .primaryKey()
+        .references(() => user.id, { onDelete: 'cascade' }),
+    utmSource: text('utm_source'),
+    utmMedium: text('utm_medium'),
+    utmCampaign: text('utm_campaign'),
+    ref: text('ref'),
+    referrerHost: text('referrer_host'),
+    landingPath: text('landing_path'),
+    firstSeenAt: timestamp('first_seen_at', { mode: 'date', withTimezone: true }),
+    method: text('method'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+}).enableRLS()
+
+/** Sessão de jogo numa sala: aberta enquanto houver ticks do mestre. */
+const roomSessionsTable = pgTable('room_sessions', {
+    id: serial('id').primaryKey(),
+    roomId: integer('room_id')
+        .references(() => roomsTable.id, { onDelete: 'set null' }),
+    ownerId: text('owner_id')
+        .references(() => user.id, { onDelete: 'set null' }),
+    startedAt: timestamp('started_at', { mode: 'date', withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    lastTickAt: timestamp('last_tick_at', { mode: 'date', withTimezone: true }).notNull(),
+    maxParticipants: integer('max_participants').notNull().default(1),
+    minutesWith2plus: integer('minutes_with_2plus').notNull().default(0),
+    qualifiedAt: timestamp('qualified_at', { mode: 'date', withTimezone: true }),
+    isDemo: boolean('is_demo').notNull().default(false),
+}, (table) => [
+    index('room_sessions_room_tick_idx').on(table.roomId, table.lastTickAt),
+    index('room_sessions_qualified_idx').on(table.qualifiedAt),
+]).enableRLS()
+
 module.exports = {
+  analyticsEventsTable,
+  userAcquisitionTable,
+  roomSessionsTable,
   adminAuditLogTable,
   reportsTable,
   announcementsTable,
