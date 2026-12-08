@@ -1,4 +1,5 @@
 import { inArray } from 'drizzle-orm'
+import { isFlagOn } from '#server/utils/featureFlags'
 import * as schema from '#server/db/schema'
 import {
     CLIENT_EVENT_PROPS,
@@ -28,6 +29,9 @@ export default defineEventHandler(async (event) => {
     if (declaredLength > MAX_EVENT_BATCH_BYTES) {
         throw createError({ statusCode: 413, statusMessage: 'Lote de eventos grande demais.' })
     }
+
+    // Chave geral `analytics` (T4.4): desligada, o lote é ignorado sem tocar no Redis nem no banco.
+    if (!(await isFlagOn('analytics'))) return sendNoContent(event)
 
     await enforceRateLimit(event, [{ key: `e:ip:${clientIp(event)}`, max: 60, window: 60 }])
 

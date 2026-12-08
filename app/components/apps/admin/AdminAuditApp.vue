@@ -34,6 +34,7 @@ const ACTION_LABEL: Record<string, string> = {
   'announcement.create': 'Criou aviso',
   'announcement.update': 'Alterou aviso',
   'announcement.delete': 'Excluiu aviso',
+  'flags.update': 'Mudou chaves do sistema',
 }
 const FILTERS = [
   { value: '', label: 'Todas as ações' },
@@ -43,6 +44,7 @@ const FILTERS = [
   { value: 'report.update', label: 'Denúncias' },
   { value: 'mail.send', label: 'E-mails' },
   { value: 'announcement.', label: 'Avisos' },
+  { value: 'flags.update', label: 'Chaves do sistema' },
 ]
 
 const win = useWindow()

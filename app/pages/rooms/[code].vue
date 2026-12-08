@@ -499,6 +499,9 @@ async function loadRoom(attempt: { password?: string; name?: string } = {}) {
 const lastAccessToken = ref<string | undefined>(undefined)
 let roomEvents: EventSource | null = null
 let roomEventsReconnectTimer: ReturnType<typeof setTimeout> | null = null
+/** Recusas seguidas da stream: a espera para tentar de novo dobra (2 s até 60 s), para não martelar
+ *  o servidor quando as salas ao vivo estão pausadas (chave `liveStreams`, T4.4) ou fora do ar. */
+let roomEventsFailures = 0
 
 function connectRoomEvents() {
   if (typeof window === 'undefined') return
@@ -506,6 +509,7 @@ function connectRoomEvents() {
   const url = new URL(`/api/rooms/${code}/events`, window.location.origin)
   if (lastAccessToken.value) url.searchParams.set('token', lastAccessToken.value)
   roomEvents = new EventSource(url)
+  roomEvents.addEventListener('open', () => { roomEventsFailures = 0 })
 
   roomEvents.addEventListener('message', (event) => {
     try {
@@ -557,11 +561,13 @@ function connectRoomEvents() {
   roomEvents.addEventListener('error', () => {
     if (roomEvents?.readyState === EventSource.CLOSED) {
       roomEvents = null
+      const delay = Math.min(60_000, 2000 * 2 ** roomEventsFailures)
+      roomEventsFailures++
       roomEventsReconnectTimer = setTimeout(() => {
         roomEventsReconnectTimer = null
         if (isGm.value) connectRoomEvents()
         else loadRoom()
-      }, 2000)
+      }, delay)
     }
   })
 }

@@ -2,7 +2,7 @@
 title: Administração
 order: 16
 icon: computer
-description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas, funil e log de auditoria.
+description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas, funil, chaves do sistema e log de auditoria.
 admin: true
 ---
 
@@ -68,6 +68,18 @@ Medição de uso das últimas 8 semanas, de segunda a domingo (horário de Bras�
 Embaixo da tabela fica a **Origem dos cadastros** no período: a campanha (utm_source), o parceiro (ref), o site de onde a pessoa veio ou "direto".
 
 As contas internas ficam de fora por padrão: os administradores e as contas listadas no servidor. Para incluí-las, marque **Incluir contas internas**. **Exportar CSV** salva a tabela e as origens num arquivo que abre em qualquer planilha.
+
+## Chaves do sistema
+
+Desligam partes do sistema na hora, sem publicar uma versão nova, para conter abuso ou uma cota de serviço perto do fim:
+
+- **Envio de imagens**: tokens, cenários e documentos novos são recusados com um aviso.
+- **Novos cadastros**: o cadastro por e-mail e o primeiro login com outro serviço são recusados. Quem já tem conta entra normalmente.
+- **Criação de salas**: ninguém cria sala nova; as salas existentes continuam funcionando.
+- **Salas ao vivo**: conexões novas às salas são recusadas e as abertas seguem até reconectar. É uma medida de emergência, porque as partidas param.
+- **Medição de uso**: nenhum evento de medição é gravado.
+
+Cada mudança pede confirmação, vale em até 30 segundos e fica no **Log de auditoria**. Se uma chave aparecer como desligada pela variável do servidor (FLAG_...), ela só volta a ligar mudando essa variável e publicando de novo.
 
 ## Log de auditoria
 

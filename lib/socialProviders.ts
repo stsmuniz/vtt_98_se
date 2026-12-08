@@ -34,6 +34,8 @@ export function socialErrorMessage(code: string, description?: string): string |
             return 'Essa conta já está conectada a outro usuário do VTT 98 SE.'
         case 'BANNED_USER':
             return description || 'Esta conta foi suspensa.'
+        case 'signups_paused':
+            return 'Novos cadastros estão pausados temporariamente. Tente mais tarde.'
         case 'signup_disabled':
             return 'O cadastro por esse provedor está desativado.'
         default:

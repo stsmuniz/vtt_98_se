@@ -1,3 +1,4 @@
+import { requireFlag } from '#server/utils/featureFlags'
 import { eq } from 'drizzle-orm'
 import { roomsTable } from '#server/db/schema.ts'
 import { createEventStream, createError, getQuery, getRouterParam } from 'h3'
@@ -32,6 +33,10 @@ export default defineEventHandler(async (event) => {
     if (!code) {
         throw createError({ statusCode: 400, statusMessage: 'Código da sala não informado.' })
     }
+
+    // Chave geral `liveStreams` (T4.4): emergência de consumo. As streams abertas seguem até
+    // reconectar; as novas recebem 503 (o cliente tenta de novo, cada vez mais espaçado).
+    await requireFlag('liveStreams')
 
     // Abrir streams em massa custa tempo de função e comandos no Redis. Uma conexão normal dura
     // minutos (até a Vercel encerrar a função e o EventSource reconectar), então o limite por IP

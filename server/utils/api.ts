@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm'
 import { createError, getHeader, getRouterParam, readBody, readMultipartFormData } from 'h3'
 import { imageUrlsOfRows, releaseImages } from './accountCleanup'
 import type { ImageProfile } from './imageStorage'
+import { requireFlag } from './featureFlags'
 
 export type ResourceFieldSpec = {
     name: string
@@ -274,6 +275,8 @@ async function storeUploadedImage(
 ): Promise<Record<string, unknown>> {
     const kind = uploadKind(options)
     try {
+        // Chave geral `uploads` (T4.4): 503 com `data.reason = 'chave'`, registrado abaixo.
+        await requireFlag('uploads')
         let columns: Record<string, unknown>
         let bytesOut: number
         if (options.storeVariants) {

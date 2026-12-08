@@ -3,6 +3,7 @@ import { waitUntil } from '@vercel/functions'
 import * as schema from '../db/schema'
 import { SERVER_EVENT_PROPS, isServerEventType, sanitizeEventProps, type ServerEventType } from '../../lib/analyticsEvents'
 import { useDrizzle } from './drizzle'
+import { isFlagOn } from './featureFlags'
 
 // Eventos de medição gravados pelo próprio servidor (catálogo em lib/analyticsEvents.ts).
 // Bloqueadores de anúncio não os alcançam, e o cliente não consegue forjá-los.
@@ -35,16 +36,20 @@ export function trackServer(event: H3Event | null, type: ServerEventType, data: 
             console.error(`trackServer: tipo de evento desconhecido (${String(type)}).`)
             return
         }
-        const promise = useDrizzle()
-            .insert(schema.analyticsEventsTable)
-            .values({
-                type,
-                userId: data.userId ?? null,
-                anonId: data.anonId ?? null,
-                roomId: data.roomId ?? null,
-                props: sanitizeEventProps(SERVER_EVENT_PROPS[type], data.props),
+        // Chave geral `analytics` (T4.4): desligada, nada é gravado.
+        const promise = isFlagOn('analytics')
+            .then(async (on) => {
+                if (!on) return
+                await useDrizzle()
+                    .insert(schema.analyticsEventsTable)
+                    .values({
+                        type,
+                        userId: data.userId ?? null,
+                        anonId: data.anonId ?? null,
+                        roomId: data.roomId ?? null,
+                        props: sanitizeEventProps(SERVER_EVENT_PROPS[type], data.props),
+                    })
             })
-            .then(() => undefined)
             .catch((error: unknown) => {
                 console.error(`Erro ao gravar o evento de medição "${type}":`, error)
             })

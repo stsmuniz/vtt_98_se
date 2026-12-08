@@ -1,3 +1,4 @@
+import { requireFlag } from '#server/utils/featureFlags'
 import { tables, useDrizzle } from "#server/utils/drizzle.ts";
 import { generateRoomCode } from "#server/utils/api.ts";
 import { buildRoomSnapshotFromScene, publicRoomResource } from "#server/utils/resources.ts";
@@ -9,6 +10,9 @@ export default defineEventHandler(async (event) => {
     if (!session || !session.user) {
         throw createError({ statusCode: 401, statusMessage: 'Não autorizado.' })
     }
+
+    // Chave geral `roomCreation` (T4.4).
+    await requireFlag('roomCreation')
 
     const body = await readBody<Record<string, unknown>>(event)
     if (!body) {

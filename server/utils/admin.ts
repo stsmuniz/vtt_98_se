@@ -39,6 +39,7 @@ export type AdminAction =
     | 'announcement.create'
     | 'announcement.update'
     | 'announcement.delete'
+    | 'flags.update'
 
 export async function logAdminAction(
     admin: AdminUser,

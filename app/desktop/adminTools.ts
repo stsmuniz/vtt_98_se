@@ -12,5 +12,6 @@ export const ADMIN_APPLETS: ControlPanelApplet[] = [
   { appId: 'admin-announcements', name: 'Avisos', icon: 'info', description: 'Avisos do sistema mostrados a todos ao entrar.' },
   { appId: 'admin-stats', name: 'Estatísticas', icon: 'monitor', description: 'Usuários, cadastros, conteúdo e salas em números.' },
   { appId: 'admin-funnel', name: 'Funil', icon: 'search', description: 'Medição de uso por semana: cadastros, salas, convites, sessões e origem.' },
+  { appId: 'admin-flags', name: 'Chaves do sistema', icon: 'settings', description: 'Liga e desliga envios, cadastros, criação de salas, salas ao vivo e medição.' },
   { appId: 'admin-audit', name: 'Log de auditoria', icon: 'log', description: 'Tudo o que os administradores fizeram, com data e autor.' },
 ]

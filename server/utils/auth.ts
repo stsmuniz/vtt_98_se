@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { FLAG_MESSAGES, isFlagOn } from './featureFlags';
 import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins/admin";
@@ -149,6 +150,11 @@ export const auth = betterAuth({
         // Conta sem senha (só login social): em vez da senha, exige ter entrado há pouco
         // (RECENT_LOGIN_MS) — o "1 dia" do better-auth deixaria o mesmo buraco.
         before: createAuthMiddleware(async (ctx) => {
+            // Chave geral `signups` (T4.4) para o cadastro por e-mail; o social é barrado em
+            // databaseHooks.user.create.before.
+            if (ctx.path === '/sign-up/email' && !(await isFlagOn('signups'))) {
+                throw new APIError('SERVICE_UNAVAILABLE', { code: 'SIGNUPS_PAUSED', message: FLAG_MESSAGES.signups })
+            }
             if (ctx.path !== '/delete-user') return
             const password = (ctx.body as { password?: unknown } | undefined)?.password
             if (typeof password === 'string' && password) return
@@ -169,6 +175,13 @@ export const auth = betterAuth({
     databaseHooks: {
         user: {
             create: {
+                // Chave geral `signups` (T4.4) para contas criadas pelo login social: o better-auth
+                // volta para a página com `?error=signups_paused` (ver lib/socialProviders.ts).
+                before: async () => {
+                    if (!(await isFlagOn('signups'))) {
+                        throw new APIError('SERVICE_UNAVAILABLE', { code: 'signups_paused', message: FLAG_MESSAGES.signups })
+                    }
+                },
                 // Medição (FT2/T1.4): origem da conta (cookie `vtt98_ft`) e evento `signup_completed`.
                 // Roda depois do commit; `recordSignup` não espera a gravação e nunca lança, porque
                 // um erro aqui seria relançado pelo better-auth e derrubaria o cadastro.

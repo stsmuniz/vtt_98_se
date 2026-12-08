@@ -74,6 +74,20 @@ Product events go to `analytics_events`. Their catalog lives in `lib/analyticsEv
 - **Props rule:** props carry only categories and numbers. Never put names, room names, typed text, dice results, e-mails or IPs in them. A new event type needs an entry in the catalog and a line in the privacy policy (§3.2).
 - **Opt-out:** measurement uses legitimate interest with opt-out (`docs/preparacao/lia-medicao.md`). `app/utils/measurement.ts` stores the choice in localStorage `vtt98_medicao`; Global Privacy Control also counts as refusal. `MeasurementNotice` in `app.vue` asks on the first visit, and `WebsiteMeasurementPreference` on `/privacidade#medicao` changes it later. When refused, `track()` and the first-touch plugin do nothing, and `vtt98_anon`/`vtt98_ft` are deleted. Any new client-side measurement must check `measurementAllowed()`.
 
+### Kill switches and image storage (FT3)
+
+**Kill switches.** `server/utils/featureFlags.ts` holds five general switches: `uploads`, `signups`, `roomCreation`, `liveStreams` and `analytics`.
+
+- **Storage:** they live in the Redis hash `flags` (`off` disables, absent means on), cached 30 s per instance.
+- **Environment override:** `FLAG_<KEY>=off` (e.g. `FLAG_ROOM_CREATION`) wins over Redis. It is the escape hatch when Upstash itself is the problem, and it needs a redeploy.
+- **Redis failure:** if Redis fails, everything stays on.
+- **Admin UI:** the applet Administração > Chaves do sistema, through `/api/v1/admin/flags`, which writes `flags.update` to the audit log.
+- **New endpoints:** an endpoint that is costly or abusable should call `requireFlag(key)` (503 with a friendly message) or `isFlagOn(key)`.
+
+**Image storage.** `storeImage` writes everything as WebP through a profile: `token` (500 px, the smaller of lossy q90 and lossless) or `scenario` (4096 px, q85). Animated GIFs become animated WebP.
+
+**Releasing images.** Deleting a row (`deleteOwnedRow`) or replacing its image (`updateUploadableResource`) frees the Blob files that no row references anymore. This goes through `releaseImages` and `deleteUnreferencedBlobs` in `server/utils/accountCleanup.ts`. `scripts/blob-orphans.mjs` sweeps orphans (dry-run by default, `--delete` to remove).
+
 ## Architecture
 
 ### Nuxt layout

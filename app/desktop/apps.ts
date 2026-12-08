@@ -371,6 +371,15 @@ export const APPS: AppDefinition[] = [
     adminOnly: true,
   },
   {
+    id: 'admin-flags',
+    title: 'Chaves do sistema',
+    icon: 'settings',
+    component: lazy(() => import('~/components/apps/admin/AdminFlagsApp.vue')),
+    size: { w: 760, h: 620 },
+    minSize: { w: 480, h: 360 },
+    adminOnly: true,
+  },
+  {
     id: 'admin-audit',
     title: 'Log de auditoria',
     icon: 'log',

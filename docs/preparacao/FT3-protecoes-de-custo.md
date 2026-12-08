@@ -111,6 +111,29 @@
 - religar restaura;
 - com `FLAG_UPLOADS=off` no ambiente, o envio é recusado mesmo com o Redis dizendo "ligado".
 
+**Como ficou (08/12/2026):**
+- **Módulo:** `server/utils/featureFlags.ts` tem `getFlags`, `isFlagOn`, `requireFlag` (503 com a mensagem e `data.reason = 'chave'`) e `writeFlags`.
+  - O hash fica em `flags`, com os valores `on`/`off`; uma chave ausente conta como ligada.
+  - O cache dura 30 s por instância. Se o Redis falhar, tudo fica ligado.
+  - O ambiente desliga uma chave com `FLAG_UPLOADS`, `FLAG_SIGNUPS`, `FLAG_ROOM_CREATION`, `FLAG_LIVE_STREAMS` ou `FLAG_ANALYTICS` igual a `off`.
+- **Onde cada chave é lida:**
+  - `uploads`: `storeUploadedImage`, que cobre tokens, cenários e documentos, tanto no POST quanto no PUT. Grava `upload_rejected` com o motivo `chave`.
+  - `signups`: `hooks.before` em `/sign-up/email` (503 `SIGNUPS_PAUSED`) e `databaseHooks.user.create.before` no login social. O social volta com `?error=signups_paused`, já traduzido em `lib/socialProviders.ts`.
+  - `roomCreation`: `rooms/index.post.ts`.
+  - `liveStreams`: `events.get.ts`, antes de abrir a stream.
+  - `analytics`: `/api/e`, que responde 204 sem tocar no Redis nem no banco, e `trackServer`, que não grava.
+- **Cliente:** a sala agora espera cada vez mais entre as reconexões quando a stream é recusada (2 s, dobrando até 60 s, e zera quando conecta). Antes eram 2 s fixos, o que martelaria o servidor com `liveStreams` desligada.
+- **Painel:**
+  - `GET` e `PUT /api/v1/admin/flags`; o PUT exige `requireAdmin` e registra `flags.update` na auditoria com o que mudou;
+  - applet "Chaves do sistema" (ícone `settings`), com confirmação a cada mudança e aviso quando a variável do ambiente prevalece;
+  - capítulo 16 do manual atualizado.
+- **Teste local** (o Redis é o mesmo da produção, mas a produção ainda não lia o hash `flags`; o teste deixou tudo ligado):
+  - cada chave recusa ou ignora quando desligada e volta ao normal quando religada;
+  - o login de conta existente segue com os cadastros desligados;
+  - uma mudança feita direto no Redis (como faria outra instância) valeu em 30,8 s depois da última leitura;
+  - `FLAG_UPLOADS=off` venceu o Redis ligado;
+  - o applet, no Chrome, pediu confirmação, gravou e registrou na auditoria.
+
 ## T4.8 Reduzir comandos Redis por participante (P0 se a T4.0 indicar, 1,5 h)
 
 Só entra aqui se a projeção da T4.0 passar de 70% da cota do Upstash; senão, fica na FT7. Medir de novo depois de cada mudança.
