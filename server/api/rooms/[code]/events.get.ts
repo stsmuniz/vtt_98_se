@@ -54,6 +54,7 @@ export default defineEventHandler(async (event) => {
     // Dono (sessão) ou participante com token emitido por /join; lança 401/403 se não houver acesso.
     const participant = await resolveRoomParticipant(event, room)
     const isOwner = participant.role === 'gm'
+    if (isOwner) trackSampleRoomOpened(event, room)
     // Sem Redis (modo degradado) não há identidade nem presença para acompanhar.
     const tracksPresence = participant.id !== 'anonimo'
 

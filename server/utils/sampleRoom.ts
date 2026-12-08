@@ -1,4 +1,6 @@
-import { createError } from 'h3'
+import { and, eq } from 'drizzle-orm'
+import { createError, type H3Event } from 'h3'
+import { redis } from './redis'
 import type { RoomSettings, SceneDrawing, SceneInitiativeEntry, SceneToken } from '../db/schema'
 import { STARTER_KIT, type KitItem, type KitItemKind } from '../../lib/starterKit'
 
@@ -54,6 +56,15 @@ function kitItemOf(id: string, kind: KitItemKind): KitItem {
     return item
 }
 
+/**
+ * Existe um modelo publicado? Falso enquanto `server/assets/sample-room.json` não foi exportado:
+ * o cliente nem tenta criar a sala (e a conta não fica marcada como inicializada).
+ */
+export async function isSampleRoomAvailable(): Promise<boolean> {
+    if (cachedModel) return true
+    return useStorage('assets:server').hasItem('sample-room.json').catch(() => false)
+}
+
 /** Lê e confere o modelo (uma vez por instância). 503 se faltar ou não bater com o manifesto. */
 export async function loadSampleRoomModel(): Promise<SampleRoomModel> {
     if (cachedModel) return cachedModel
@@ -87,7 +98,7 @@ export async function loadSampleRoomModel(): Promise<SampleRoomModel> {
  * cena ativa do modelo. Roda numa transação; passe `tx` para fazer parte de uma transação maior
  * (T2.3: a marca de "conta inicializada" vai junto). Não registra eventos: isso é de quem chama.
  */
-export async function cloneSampleRoom(userId: string, tx?: Tx): Promise<{ roomId: number, code: string, version: number }> {
+export async function cloneSampleRoom(userId: string, tx?: Tx): Promise<{ roomId: number, code: string, version: number, requireApproval: boolean }> {
     if (!tx) return useDrizzle().transaction(inner => cloneSampleRoom(userId, inner))
     const model = await loadSampleRoomModel()
 
@@ -162,5 +173,24 @@ export async function cloneSampleRoom(userId: string, tx?: Tx): Promise<{ roomId
         settings: model.room.settings,
     }).returning({ id: tables.roomsTable.id, code: tables.roomsTable.code })
 
-    return { roomId: room!.id, code: room!.code, version: model.version }
+    return { roomId: room!.id, code: room!.code, version: model.version, requireApproval: model.room.settings?.requireApproval === true }
+}
+
+/** Janela em que reconexões da stream do dono (a Vercel encerra a função a cada poucos minutos) não contam de novo. */
+const OPENED_DEDUP_SECONDS = 6 * 60 * 60
+
+/**
+ * `sample_room_opened` (T2.3): o dono conectou na stream de uma sala que é a Sala de Exemplo atual
+ * dele. Em segundo plano, nunca lança; uma vez a cada 6 h por sala.
+ */
+export function trackSampleRoomOpened(event: H3Event, room: { id: number, userId: string }) {
+    void (async () => {
+        const ob = tables.userOnboardingTable
+        const [row] = await useDrizzle().select({ id: ob.sampleRoomId }).from(ob)
+            .where(and(eq(ob.userId, room.userId), eq(ob.sampleRoomId, room.id)))
+        if (!row) return
+        const first = await redis.set(`sample-opened:${room.id}`, 1, { nx: true, ex: OPENED_DEDUP_SECONDS })
+        if (first !== 'OK') return
+        trackServer(event, 'sample_room_opened', { userId: room.userId, roomId: room.id })
+    })().catch(error => console.error('[sampleRoom] falha ao registrar sample_room_opened:', error))
 }

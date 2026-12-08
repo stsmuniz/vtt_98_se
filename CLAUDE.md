@@ -104,6 +104,11 @@ The Starter Kit is static art in `public/kit/{mapas,tokens,documentos}`, served 
 - **Cloning:** `cloneSampleRoom(userId, tx?)` in `server/utils/sampleRoom.ts` copies the kit rows, the scenes (with `tokenId`/`documentId` remapped) and the room in one transaction. It never calls Blob and logs no events.
 - **Initiative:** `tokenId` in initiative entries is the token's id inside the scene, which is kept as is.
 - **Shared DB helper:** the `.mjs` scripts connect through `scripts/_db.mjs`, which tries `DATABASE_URL` first and falls back to the Supabase session pooler.
+- **First-visit trigger:** `user_onboarding` (one row per account) marks an account as initialized. `POST /api/v1/onboarding/sample-room` handles it:
+  - `auto` inserts that row with `on conflict do nothing` in the same transaction as the clone, so two tabs create one room and a failure leaves nothing behind.
+  - `restore` always creates a new copy and is limited to 5 per hour.
+- **Client side:** `composables/useSampleRoom.ts` runs `initOnce` from `desktop.vue`, only on `/dashboard*`. `restore` is the Salas folder's Arquivo item. Deleting the room never recreates it.
+- **Opened event:** `sample_room_opened` is sent by `trackSampleRoomOpened` in `events.get.ts`, deduplicated for 6 h through Redis.
 
 ## Architecture
 

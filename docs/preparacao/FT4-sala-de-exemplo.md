@@ -125,17 +125,17 @@ export const userOnboardingTable = pgTable('user_onboarding', {
 ```
 
 **Rotas:**
-- `GET /api/v1/onboarding` devolve `{ initialized, sampleRoomId, sampleRoomCode, state }`.
-- `POST /api/v1/onboarding/sample-room` com `{ mode: 'auto' | 'restore' }`:
+- `GET /api/v1/onboarding` devolve `{ initialized, sampleRoomId, sampleRoomCode, state, available }`. `available` é falso enquanto não existir `server/assets/sample-room.json`: o cliente nem tenta criar a sala, e a conta não fica marcada.
+- `POST /api/v1/onboarding/sample-room` com `{ mode: 'auto' | 'restore' }`, que responde `{ created, roomId, code }` e obedece à chave `roomCreation`:
   - **auto:** na **mesma transação** da clonagem, `insert into user_onboarding (user_id) values ($1) on conflict do nothing returning user_id`.
     - Se nada voltar, a conta já foi inicializada: devolve o estado atual, sem clonar.
     - Duas abas ao mesmo tempo: a segunda espera a primeira terminar e cai no `do nothing`.
     - Se a clonagem falhar, tudo volta atrás e a próxima visita tenta de novo.
   - **restore:** sempre cria **uma nova** cópia, sem sobrescrever nada, e atualiza `sampleRoomId`. Rate limit de 5 por hora por usuário.
-- Eventos: `sample_room_created` com `origin = auto | restore`. O `sample_room_opened` é gravado em `events.get.ts` quando o dono conecta numa sala cujo `id` é o `sampleRoomId` dele.
+- Eventos: `sample_room_created` com `origin = auto | restore`, mais `room_created` com `from_sample: true`. O `sample_room_opened` é gravado em `events.get.ts` (`trackSampleRoomOpened`) quando o dono conecta numa sala cujo `id` é o `sampleRoomId` dele, no máximo uma vez a cada 6 h por sala (chave `sample-opened:<roomId>` no Redis), porque a stream reconecta a cada poucos minutos.
 
-**Gatilho no cliente** (`app/layouts/desktop.vue`, primeira montagem com sessão):
-- `GET /api/v1/onboarding`. Se `initialized` for falso, chamar `POST` com `mode: 'auto'`.
+**Gatilho no cliente** (`app/layouts/desktop.vue` + `composables/useSampleRoom.ts`, primeira vez que a sessão está resolvida numa rota `/dashboard*` — não interrompe quem entrou logado na sala de outra pessoa):
+- `GET /api/v1/onboarding`. Se `initialized` for falso e `available` verdadeiro, chamar `POST` com `mode: 'auto'`. Erros são silenciosos (a próxima visita tenta de novo).
 - Depois, um `useDialog().ask` no tom do Joey: "Preparamos uma Sala de Exemplo para você testar. Abrir agora?", com os botões **Abrir** e **Depois**.
 - Funciona também para as contas que já existem, na próxima visita.
 - **Não recriar sozinho:** se o usuário excluir a sala de exemplo, nada acontece. A restauração é manual, pelo menu Arquivo da pasta Salas ("Restaurar Sala de Exemplo"). Na FT6 ela entra também no estado vazio e na janela Bem-vindo.

@@ -18,6 +18,12 @@ Na pasta **Salas**, clique em **Novo**. O assistente pergunta, em etapas:
 
 Ao terminar, o sistema pergunta se você quer **entrar na sala** agora. Cada sala recebe um **código** de dez caracteres (salas antigas mantêm o código de seis), que faz parte do link de convite.
 
+## Sala de Exemplo
+
+Na primeira vez que você abre a área de trabalho, o VTT 98 SE prepara uma **Sala de Exemplo**: uma sala pronta, com três cenas, mapas, tokens, documentos e a iniciativa já montada. É o jeito mais rápido de experimentar: abra, mova um token, role um dado e troque de cena em **Inserir > Cena...**. Os mapas, tokens e documentos dela também aparecem nas suas pastas, com a tag **kit**, e você pode usá-los nas suas próprias cenas.
+
+A Sala de Exemplo é sua como qualquer outra: pode editá-la, renomeá-la ou excluí-la. Se excluir, ela não volta sozinha. Para ganhar uma nova, abra a pasta **Salas** e escolha **Arquivo > Restaurar Sala de Exemplo**. Isso cria sempre uma cópia nova (a antiga, se ainda existir, continua como está), até cinco vezes por hora.
+
 ## Convidando os jogadores
 
 Na pasta **Salas**, clique com o botão direito na sala e escolha **Copiar link**; depois, envie o link ao grupo (e a senha, se houver). Quem tiver o link entra **sem precisar de conta**. **Abrir em nova aba** é útil para o mestre testar a sala vendo como jogador.

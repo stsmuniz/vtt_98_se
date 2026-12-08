@@ -13,6 +13,7 @@ import { useWindowManager, type WinEntry } from '~~/composables/useWindowManager
 import { useDesktop } from '~~/composables/useDesktop'
 import { useDialog } from '~~/composables/useDialog'
 import { useAnnouncements } from '~~/composables/useAnnouncements'
+import { useSampleRoom } from '~~/composables/useSampleRoom'
 import { menusRegistry } from '~~/composables/useWindow'
 import { parseMenuLabel } from '~/utils/menu'
 import { usePreferences } from '~~/composables/usePreferences'
@@ -23,6 +24,7 @@ const route = useRoute()
 const desktop = useDesktop()
 const dialog = useDialog()
 const announcements = useAnnouncements()
+const sampleRoom = useSampleRoom()
 const prefs = usePreferences()
 const sounds = useSystemSounds()
 
@@ -186,6 +188,17 @@ onMounted(() => {
     queueMicrotask(() => stopAnnouncements())
     announcements.showUnseen({ guest: desktop.isGuest.value })
   }, { immediate: true })
+  // Sala de Exemplo automática (FT4/T2.3): só para quem tem conta, uma vez por conta, e só na
+  // área de trabalho (não interromper quem entrou na sala de outra pessoa).
+  const stopSampleRoom = watch(
+    () => [desktop.session.value.isPending, route.path] as const,
+    ([pending, path]) => {
+      if (pending || desktop.isGuest.value || !path.startsWith('/dashboard')) return
+      queueMicrotask(() => stopSampleRoom())
+      sampleRoom.initOnce()
+    },
+    { immediate: true },
+  )
   window.addEventListener('pointerdown', sounds.unlock, { once: true })
   window.addEventListener('keydown', sounds.unlock, { once: true })
   document.body.classList.add('desktop-mode')

@@ -362,7 +362,21 @@ const roomSessionsTable = pgTable('room_sessions', {
     index('room_sessions_qualified_idx').on(table.qualifiedAt),
 ]).enableRLS()
 
+/** Primeira experiência da conta (FT4/T2.3). */
+const userOnboardingTable = pgTable('user_onboarding', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  sampleRoomId: integer('sample_room_id')
+    .references(() => roomsTable.id, { onDelete: 'set null' }),
+  sampleRoomVersion: integer('sample_room_version'),
+  sampleCreatedAt: timestamp('sample_created_at', { mode: 'date', withTimezone: true }),
+  state: jsonb('state').notNull().default({}),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+}).enableRLS()
+
 module.exports = {
+  userOnboardingTable,
   analyticsEventsTable,
   userAcquisitionTable,
   roomSessionsTable,

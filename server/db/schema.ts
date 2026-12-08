@@ -483,6 +483,27 @@ export const roomSessionsTable = pgTable('room_sessions', {
     index('room_sessions_qualified_idx').on(table.qualifiedAt),
 ]).enableRLS()
 
+/** Estado livre da primeira experiência: checklist da janela Bem-vindo (FT6) e, no futuro, o tour. */
+export type OnboardingState = Record<string, unknown>
+
+/**
+ * Primeira experiência da conta (FT4/T2.3). A linha existir = conta já inicializada: a Sala de
+ * Exemplo automática não é criada de novo, nem se o usuário excluí-la (só "Restaurar" cria outra).
+ */
+export const userOnboardingTable = pgTable('user_onboarding', {
+    userId: text('user_id')
+        .primaryKey()
+        .references(() => user.id, { onDelete: 'cascade' }),
+    /** Cópia mais recente da Sala de Exemplo; SET NULL quando ela é excluída. */
+    sampleRoomId: integer('sample_room_id')
+        .references(() => roomsTable.id, { onDelete: 'set null' }),
+    /** `version` do modelo (server/assets/sample-room.json) usado nessa cópia. */
+    sampleRoomVersion: integer('sample_room_version'),
+    sampleCreatedAt: timestamp('sample_created_at', { mode: 'date', withTimezone: true }),
+    state: jsonb('state').$type<OnboardingState>().notNull().default({}),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+}).enableRLS()
+
 export const userRelations =relations(user, ({ many, one }) => ({
     sessions: many(session),
     accounts: many(account),

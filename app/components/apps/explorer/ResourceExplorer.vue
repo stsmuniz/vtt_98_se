@@ -18,6 +18,7 @@ import { usePreferences } from '~~/composables/usePreferences'
 import { useResourceActions, useResourceList } from '~~/composables/useResourceActions'
 import { useWindow } from '~~/composables/useWindow'
 import { useDesktop } from '~~/composables/useDesktop'
+import { useSampleRoom } from '~~/composables/useSampleRoom'
 
 const props = withDefaults(defineProps<{
   resource: ResourceKind
@@ -34,6 +35,7 @@ const emit = defineEmits<{ pick: [raw: ResourceRecord]; cancel: [] }>()
 
 const desc = computed(() => RESOURCES[props.resource])
 const actions = useResourceActions(props.resource)
+const sampleRoom = useSampleRoom()
 const desktop = useDesktop()
 const prefs = usePreferences()
 const { data: records, status } = await useResourceList(props.resource)
@@ -192,6 +194,9 @@ const menus = computed<MenuDef[]>(() => {
         { id: 'excluir', label: 'E&xcluir', icon: 'delete', disabled: none, action: () => sel && actions.remove(sel.raw) },
         { id: 'renomear', label: 'Re&nomear', disabled: none, action: () => startRename(sel) },
         { id: 'propriedades', label: 'P&ropriedades', icon: 'properties', disabled: none, action: () => sel && actions.openProperties(sel.raw) },
+        ...(desc.value.kind === 'rooms'
+          ? [{ type: 'separator' as const }, { id: 'restaurar-exemplo', label: 'Res&taurar Sala de Exemplo', action: () => sampleRoom.restore() }]
+          : []),
         { type: 'separator' },
         { id: 'fechar', label: '&Fechar', action: () => win?.close() },
       ],
