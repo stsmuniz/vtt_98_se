@@ -1,6 +1,8 @@
 import { del } from '@vercel/blob'
 import { and, eq, inArray, ne, sql } from 'drizzle-orm'
+import type { H3Event } from 'h3'
 import * as schema from '../db/schema'
+import { keepAliveUntil } from './analytics'
 
 /**
  * Limpeza do que fica FORA do banco quando um usuário exclui a conta.
@@ -121,6 +123,33 @@ export async function deleteUnreferencedBlobs(urls: unknown[]): Promise<number> 
         }
     }
     return orphans.length
+}
+
+/**
+ * URLs de imagem que linhas de recursos usam: `image`/`fullImage` (tokens, cenários, documentos) e
+ * os itens de `tokens` (cenas) e `snapshot.tokens` (salas).
+ */
+export function imageUrlsOfRows(rows: Record<string, any>[]): string[] {
+    const urls: unknown[] = []
+    const addItem = (item: any) => { urls.push(item?.image, item?.fullImage) }
+    for (const row of rows) {
+        addItem(row)
+        if (Array.isArray(row.tokens)) row.tokens.forEach(addItem)
+        if (Array.isArray(row.snapshot?.tokens)) row.snapshot.tokens.forEach(addItem)
+    }
+    return [...new Set(urls.filter(isOwnBlobUrl))]
+}
+
+/**
+ * Em segundo plano, apaga do Blob as `urls` que nenhuma linha usa mais (FT3/T4.6a): chamada depois
+ * de excluir uma linha ou trocar a imagem dela. Não atrasa a resposta e nunca lança.
+ */
+export function releaseImages(event: H3Event | null, urls: string[]): void {
+    if (!urls.length) return
+    const task = deleteUnreferencedBlobs(urls).catch((error) => {
+        console.error('[blob] falha ao liberar imagens', { count: urls.length, error })
+    })
+    keepAliveUntil(event, task)
 }
 
 export async function purgeUserAssets(assets: UserAssets | undefined) {

@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto'
 import { hash } from 'bcrypt-ts'
 import { and, eq } from 'drizzle-orm'
 import { createError, getHeader, getRouterParam, readBody, readMultipartFormData } from 'h3'
+import { imageUrlsOfRows, releaseImages } from './accountCleanup'
 
 export type ResourceFieldSpec = {
     name: string
@@ -225,6 +226,8 @@ export async function deleteOwnedRow(
         })
     }
 
+    // As imagens da linha excluída que nenhuma outra linha usa saem do Blob (T4.6a).
+    releaseImages(null, imageUrlsOfRows(result))
     return result
 }
 
@@ -423,7 +426,18 @@ export async function updateUploadableResource(event: any, options: UploadableRe
         updateData[field.name] = coerceField(field, rawFields[field.name], false)
     }
 
+    // Imagem nova: guarda as URLs antigas para liberá-las depois do update (T4.6a).
+    let previousImages: string[] = []
     if (options.hasImage && file) {
+        const [current] = await useDrizzle()
+            .select()
+            .from(options.table)
+            .where(and(eq(options.table.id, id), eq(options.table.userId, session.user.id)))
+            .limit(1)
+        if (!current) {
+            throw createError({ statusCode: 404, statusMessage: 'Recurso não encontrado.' })
+        }
+        previousImages = imageUrlsOfRows([current])
         Object.assign(updateData, await storeUploadedImage(event, session.user.id, file, options))
     }
 
@@ -441,5 +455,7 @@ export async function updateUploadableResource(event: any, options: UploadableRe
         throw createError({ statusCode: 404, statusMessage: 'Recurso não encontrado.' })
     }
 
+    const kept = new Set(imageUrlsOfRows([row]))
+    releaseImages(event, previousImages.filter(url => !kept.has(url)))
     return row
 }

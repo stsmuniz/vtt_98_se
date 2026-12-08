@@ -6,7 +6,7 @@ Guia técnico (v2, 07/12/2026) dividido em fases. Comece pela [visão geral](00-
 | --- | --- | --- | --- | --- |
 | FT1 | [Rede de segurança](FT1-rede-de-seguranca.md) | 1 (07/12 a 13/12) | A | 🟨 em andamento |
 | FT2 | [Medição e funil](FT2-medicao.md) | 1 a 2 (até 20/12) | A | 🟨 em andamento |
-| FT3 | [Proteções de custo](FT3-protecoes-de-custo.md) | 2 (14/12 a 20/12) | A | ⬜ não iniciada |
+| FT3 | [Proteções de custo](FT3-protecoes-de-custo.md) | 2 (14/12 a 20/12) | A | 🟨 em andamento |
 | FT4 | [Kit Inicial e Sala de Exemplo](FT4-sala-de-exemplo.md) | 3 (21/12 a 27/12, margem até 03/01) | A | ⬜ não iniciada |
 | **Portão A** | Roteiro na seção 5 da visão geral | fim da semana 3 | — | ⬜ |
 | FT5 | [Convites e descoberta](FT5-convites-e-descoberta.md) | 4 a 5 | B | ⬜ não iniciada |
@@ -38,10 +38,10 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [ ] T1.4 Primeiro toque (UTM) — 08/12/2026: cookie `vtt98_ft` (`app/plugins/first-touch.client.ts`, `lib/firstTouch.ts`) + `databaseHooks.user.create.after` (`server/utils/acquisition.ts`). Local: cadastro por e-mail com UTM pelo navegador grava `user_acquisition` e `signup_completed`; sem cookie ou com cookie corrompido o cadastro segue; segunda visita não sobrescreve. Falta conferir em produção, inclusive com o login do Google
 - [ ] T1.5 Sessões qualificadas — 08/12/2026: `server/utils/roomSessions.ts` + heartbeat do dono em `events.get.ts`. Local (quórum de 2 min, ~3,5 min de teste): mestre + convidado com 2 abas do mestre contou 4 min (sem dobrar), qualificou uma vez e gerou 1 `session_qualified`; mestre sozinho ficou com 0 min; uma sessão por sala. Falta a conferência de 31 min em produção
 - [ ] T1.6 Applet Funil — 08/12/2026: `/api/v1/admin/funnel` + `AdminFunnelApp.vue` (Administração > Funil), manual cap. 16. Local: com dados semeados, todos os números bateram com o esperado, com e sem contas internas; 403 para não-admin; CSV gerado certo. Falta você conferir em produção e abrir o CSV numa planilha
-- [ ] T7.1 Política v1.4 (no mesmo deploy) — 08/12/2026: política v1.4 + aviso de medição com recusa (opção A, legítimo interesse; LIA em `lia-medicao.md`). Testado no local. Falta: publicar junto com a FT2 e acertar a data de vigência para o dia do deploy, se mudar
+- [x] T7.1 Política v1.4 (no mesmo deploy) — 08/12/2026: política v1.4 + aviso de medição com recusa (opção A, legítimo interesse; LIA em `lia-medicao.md`), SendPulse na lista de prestadores. Publicada em 08/12/2026 no mesmo deploy da medição (`/privacidade` mostra a v1.4). Revisão jurídica recomendada antes do lançamento
 
 ### FT3 — Proteções de custo
-- [ ] T4.6a Apagar arquivo ao excluir/substituir
+- [x] T4.6a Apagar arquivo ao excluir/substituir — 08/12/2026: `releaseImages` em `deleteOwnedRow` e no PUT com arquivo novo. Local, com o Blob real: duplicata mantém o arquivo, a última cópia apaga, substituir apaga a antiga, PUT sem arquivo ou sem sessão não apaga nada. Varredura única (`scripts/blob-orphans.mjs`): 16 órfãos antigos (1,1 MB) apagados, 30 arquivos em uso, 0 URLs sem arquivo
 - [ ] T4.2 Pipeline WebP
 - [ ] T4.4 Chaves gerais
 - [ ] T4.8 Reduzir comandos Redis (só se a T4.0 indicar; senão, na FT7)

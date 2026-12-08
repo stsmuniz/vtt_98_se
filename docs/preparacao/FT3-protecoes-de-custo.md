@@ -27,6 +27,20 @@
 - duplicar um token (mesma URL) e excluir uma das cópias mantém o arquivo;
 - substituir a imagem de um cenário remove a antiga.
 
+**Como ficou (08/12/2026):**
+- **Funções:** em `server/utils/accountCleanup.ts` ficam `imageUrlsOfRows(rows)` e `releaseImages(event, urls)`.
+  - `imageUrlsOfRows` junta `image`/`fullImage` da linha e dos itens de `tokens` (cenas) e `snapshot.tokens` (salas).
+  - `releaseImages` chama `deleteUnreferencedBlobs` em segundo plano, com `keepAliveUntil`, e nunca lança.
+- **Exclusão:** `deleteOwnedRow` libera as imagens das linhas excluídas. Isso vale para tokens, cenários e documentos, e também para cenas e salas, cujos itens só são apagados quando nenhuma linha os usa mais.
+- **Substituição:** `updateUploadableResource` lê a linha antes (e dá 404 sem gravar nada no Blob se ela não for do usuário). Depois do `update`, libera as URLs antigas que a linha não usa mais.
+- **Custo:** `del()` não é cobrado no Blob (só conta para o limite de taxa), segundo a página de preços da Vercel.
+- **Limite conhecido:** um token excluído da biblioteca enquanto está num rascunho de sala ainda não salvo (Redis) perde a imagem. É raro e aceito; a varredura considera os rascunhos.
+- **Varredura única** (`scripts/blob-orphans.mjs`, dry-run por padrão, `--delete` para apagar):
+  - considera "em uso" qualquer URL citada em qualquer tabela do banco de produção ou do local (o store é o mesmo) e nos rascunhos do Redis;
+  - ignora envios das últimas 2 h;
+  - em 08/12/2026 apagou 16 órfãos (14 arquivos de documentos e 2 cenários, 1,1 MB). Ficaram 30 arquivos, todos em uso.
+  - Serve de base para a T4.6b (backlog).
+
 ## T4.2 Pipeline WebP para cenários e tokens (P0, 1 h)
 
 **Hoje** (`server/utils/imageStorage.ts`): cenários usam `skipResize` e mantêm resolução e formato originais. Tokens são reduzidos a 500 px, mas continuam PNG ou JPEG. Documentos já geram duas versões WebP.
