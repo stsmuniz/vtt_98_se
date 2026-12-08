@@ -42,7 +42,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 
 ### FT3 — Proteções de custo
 - [x] T4.6a Apagar arquivo ao excluir/substituir — 08/12/2026: `releaseImages` em `deleteOwnedRow` e no PUT com arquivo novo. Local, com o Blob real: duplicata mantém o arquivo, a última cópia apaga, substituir apaga a antiga, PUT sem arquivo ou sem sessão não apaga nada. Varredura única (`scripts/blob-orphans.mjs`): 16 órfãos antigos (1,1 MB) apagados, 30 arquivos em uso, 0 URLs sem arquivo
-- [ ] T4.2 Pipeline WebP
+- [x] T4.2 Pipeline WebP — 08/12/2026: perfis `token` (500 px; WebP q90 ou sem perdas, o menor) e `scenario` (4096 px, q85) em `storeImage`; GIF animado vira WebP animado. Local: mapa 5000×5000 de 2,5 MB virou WebP 4096 de 345 KB; token com alfa mantém a transparência; arte em pixels sai idêntica; GIF de 3 quadros vira WebP de 3 quadros; `upload_completed` com `bytes_in`/`bytes_out`
 - [ ] T4.4 Chaves gerais
 - [ ] T4.8 Reduzir comandos Redis (só se a T4.0 indicar; senão, na FT7)
 

@@ -5,7 +5,7 @@ export default defineEventHandler((event) => {
         table: tables.scenariosTable,
         hasImage: true,
         storagePrefix: 'scenarios',
-        skipImageResize: true,
+        imageProfile: 'scenario',
         requireImageOnCreate: true,
         fields: [
             { name: 'width', type: 'number' },

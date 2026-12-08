@@ -2,7 +2,20 @@ import { createError } from 'h3'
 import { put } from '@vercel/blob'
 import sharp from 'sharp'
 
-const MAX_DIMENSION = 500
+/**
+ * Como cada tipo de imagem é gravada (FT3/T4.2): sempre em WebP, com a rotação EXIF aplicada, sem
+ * metadados (o sharp descarta EXIF/GPS por padrão) e com o lado maior limitado, sem ampliar.
+ * - `token`: 500 px. Testa WebP com perdas (qualidade 90) e sem perdas e fica com o menor: arte em
+ *   pixels e ícones saem idênticos e pequenos; fotos e pinturas, com perdas. A transparência fica.
+ * - `scenario`: 4096 px, WebP com perdas (qualidade 85). Mapas fotográficos ou pintados caem muito
+ *   de tamanho; 4096 mantém o mapa nítido no zoom (revisar no celular, T2.6).
+ * GIF animado vira WebP animado (todos os quadros são redimensionados juntos).
+ */
+export type ImageProfile = 'token' | 'scenario'
+const PROFILES: Record<ImageProfile, { max: number, quality: number, tryLossless: boolean }> = {
+    token: { max: 500, quality: 90, tryLossless: true },
+    scenario: { max: 4096, quality: 85, tryLossless: false },
+}
 
 /** Lado maior das duas versões de um Documento. */
 const DOCUMENT_THUMB_MAX = 500
@@ -65,40 +78,41 @@ export type StoredImage = {
 }
 
 /**
- * Redimensiona a imagem (mantendo proporção) quando largura ou altura passam de
- * MAX_DIMENSION, e sobe o resultado pro Vercel Blob. Retorna a URL pública e as
- * dimensões reais do arquivo salvo, para manter width/height do registro
- * consistentes com a imagem que de fato foi armazenada. `skipResize` mantém a
- * resolução original (usado por cenários, cujo mapa perde qualidade se for reduzido).
+ * Converte a imagem para WebP segundo o perfil (ver PROFILES) e sobe o resultado pro Vercel Blob.
+ * Retorna a URL pública e as dimensões reais do arquivo salvo, para manter width/height do registro
+ * consistentes com a imagem que de fato foi armazenada.
  */
-export async function storeImage(prefix: string, baseName: string, buffer: Buffer, skipResize = false): Promise<StoredImage> {
-    const { metadata, format } = await inspectImage(buffer)
-    let data = buffer
-    let width = metadata.width ?? 0
-    let height = metadata.height ?? 0
+export async function storeImage(prefix: string, baseName: string, buffer: Buffer, profile: ImageProfile = 'token'): Promise<StoredImage> {
+    const { metadata } = await inspectImage(buffer)
+    const { max, quality, tryLossless } = PROFILES[profile]
+    const animated = (metadata.pages ?? 1) > 1
 
-    if (!skipResize && (width > MAX_DIMENSION || height > MAX_DIMENSION)) {
-        let resized: { data: Buffer, info: sharp.OutputInfo }
-        try {
-            // O formato de saída do sharp é o mesmo da entrada (já conferido acima).
-            resized = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS })
-                .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: 'inside', withoutEnlargement: true })
-                .toBuffer({ resolveWithObject: true })
-        } catch {
-            throw invalidImage()
-        }
-        data = resized.data
-        width = resized.info.width
-        height = resized.info.height
+    const render = (options: sharp.WebpOptions) => sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS, animated })
+        .rotate()
+        .resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true })
+        .webp(options)
+        .toBuffer({ resolveWithObject: true })
+
+    let output: { data: Buffer, info: sharp.OutputInfo }
+    try {
+        const candidates = await Promise.all([
+            render({ quality }),
+            ...(tryLossless && !animated ? [render({ lossless: true })] : []),
+        ])
+        output = candidates.reduce((best, candidate) => (candidate.data.length < best.data.length ? candidate : best))
+    } catch {
+        throw invalidImage()
     }
 
-    const blob = await put(`${prefix}/${baseName}.${format.extension}`, data, {
+    const blob = await put(`${prefix}/${baseName}.webp`, output.data, {
         access: 'public',
         addRandomSuffix: true,
-        contentType: format.contentType,
+        contentType: 'image/webp',
     })
 
-    return { url: blob.url, width, height, bytes: data.length }
+    // Num WebP animado, `info.height` é a altura de todos os quadros empilhados.
+    const height = animated ? (output.info.pageHeight ?? output.info.height) : output.info.height
+    return { url: blob.url, width: output.info.width, height, bytes: output.data.length }
 }
 
 /**

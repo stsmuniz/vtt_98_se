@@ -58,6 +58,22 @@
 - um token PNG com transparência mantém a transparência;
 - `upload_completed` registra `bytes_in` e `bytes_out`.
 
+**Como ficou (08/12/2026):**
+- **Perfis:** `storeImage(prefix, base, buffer, profile)` em `server/utils/imageStorage.ts` recebe `ImageProfile`. A opção dos recursos passou de `skipImageResize` para `imageProfile`; cenários usam `'scenario'`.
+  - `token`: lado maior de 500 px. Gera WebP com perdas (qualidade 90) e sem perdas, e grava o menor. Arte em pixels e ícones saem idênticos e menores; fotos saem com perdas. A transparência é mantida.
+  - `scenario`: lado maior de 4096 px, WebP com perdas (qualidade 85).
+  - Todos passam por `.rotate()` (EXIF) e `withoutEnlargement`, sem metadados.
+- **Decisões:**
+  - 4096 px para mapas, a revisar no celular na T2.6;
+  - GIF animado vira **WebP animado**, com todos os quadros redimensionados. `height` é a de um quadro (`pageHeight`). No canvas (Konva), um GIF já mostrava só o primeiro quadro, e isso não mudou.
+- **Teste local, com o Blob real:**
+  - um mapa PNG de 5000×5000 e 2,5 MB virou WebP de 4096×4096 e 345 KB (−86%);
+  - um token de 800×600 com alfa virou 500×375, com o canto transparente;
+  - arte em pixels de 32×32 voltou pixel a pixel (sem perdas);
+  - um GIF de 3 quadros virou WebP de 3 quadros;
+  - `upload_completed` registrou os bytes de entrada e saída.
+  - O envio do mapa levou cerca de 2,3 s no local.
+
 ## T4.4 Chaves gerais (kill switch) (P0, 1,5 h)
 
 **Chaves:**

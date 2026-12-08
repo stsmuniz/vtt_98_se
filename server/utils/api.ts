@@ -3,6 +3,7 @@ import { hash } from 'bcrypt-ts'
 import { and, eq } from 'drizzle-orm'
 import { createError, getHeader, getRouterParam, readBody, readMultipartFormData } from 'h3'
 import { imageUrlsOfRows, releaseImages } from './accountCleanup'
+import type { ImageProfile } from './imageStorage'
 
 export type ResourceFieldSpec = {
     name: string
@@ -236,7 +237,8 @@ type UploadableResourceOptions = {
     fields: ResourceFieldSpec[]
     hasImage?: boolean
     storagePrefix?: string
-    skipImageResize?: boolean
+    /** Como a imagem é gravada (ver `ImageProfile` em imageStorage.ts); padrão `token`. */
+    imageProfile?: ImageProfile
     requireImageOnCreate?: boolean
     /** Documentos: gera miniatura + versão grande (WebP) em vez de uma imagem só. */
     storeVariants?: boolean
@@ -283,7 +285,7 @@ async function storeUploadedImage(
             bytesOut = thumb.bytes + full.bytes
         } else {
             // A extensão vem do formato real da imagem (ver imageStorage.ts), nunca do nome enviado.
-            const stored = await storeImage(options.storagePrefix!, String(Date.now()), file.data, options.skipImageResize)
+            const stored = await storeImage(options.storagePrefix!, String(Date.now()), file.data, options.imageProfile)
             columns = { image: stored.url, width: stored.width, height: stored.height }
             bytesOut = stored.bytes
         }
