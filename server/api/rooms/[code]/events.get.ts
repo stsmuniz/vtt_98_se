@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm'
 import { roomsTable } from '#server/db/schema.ts'
 import { createEventStream, createError, getQuery, getRouterParam } from 'h3'
 import { playerRoomMessage, playerSnapshot } from '#server/utils/resources.ts'
+import { tickRoomSession } from '#server/utils/roomSessions.ts'
 
 // Mensagem já filtrada para jogadores, por mensagem: a mesma mensagem vai para todas as streams
 // desta instância, então o filtro (e o JSON) é feito uma vez só e não uma vez por jogador.
@@ -138,13 +139,22 @@ export default defineEventHandler(async (event) => {
         eventStream.push(JSON.stringify({ type: 'join:pending', requests })).catch(() => {})
     }
 
+    // Medição (sessões qualificadas, server/utils/roomSessions.ts): nas streams do dono, 1 tick
+    // a cada 3 heartbeats (≈ 60 s), com a contagem da lista de presença que o heartbeat já busca.
+    // O tick sai no 1º, 4º, 7º... heartbeat: a Vercel encerra a stream aos 300 s, e começar pelo
+    // 1º (20 s) dá 5 ticks por stream em vez de 4, sem perder minutos a cada reconexão.
+    let beats = 0
     const heartbeat = setInterval(() => {
         eventStream.push(JSON.stringify({ type: 'ping' })).catch(() => {})
         if (!tracksPresence || kickedHere) return
+        const sessionTick = isOwner && beats++ % 3 === 0
         touchStream(code, participant.id, streamId).catch(() => {})
         touchPresence(code, participant)
             .then(() => isOwner ? listPresence(code) : [])
-            .then(pushPresence)
+            .then((list) => {
+                pushPresence(list)
+                if (sessionTick) return tickRoomSession(event, room, list.length)
+            })
             .catch(() => {})
         if (isOwner) listPending(code).then(pushPending).catch(() => {})
     }, 20_000)

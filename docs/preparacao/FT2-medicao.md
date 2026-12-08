@@ -240,6 +240,24 @@ O catálogo foi conferido contra o código. **Os eventos em negrito são o míni
 - o mestre sozinho por 31 min deixa `minutes_with_2plus = 0`;
 - o mestre com 2 abas não conta minutos em dobro (≤ 31).
 
+**Como ficou (08/12/2026, testado no local):**
+- **Cadência dos ticks:** o tick sai no 1º, 4º, 7º… heartbeat (20 s, 80 s, 140 s, 200 s e 260 s), não no 3º. A Vercel encerra cada stream aos 300 s. Começando pelo 3º, cada stream daria só 4 ticks em ~5 min, e a sessão levaria ~37 min reais para somar 30. Começando pelo 1º, sai 1 tick por minuto mesmo com as reconexões.
+- **Custo da sessão:**
+  - procurar a sessão aberta é 1 `select`, sem transação;
+  - só quando não há sessão aberta entra a transação com `pg_advisory_xact_lock(7401, room_id)`, que confere de novo e insere;
+  - depois vem o `update` atômico da especificação;
+  - nenhum comando Redis a mais, porque a contagem vem da `listPresence` que o heartbeat já fazia.
+- **Contagem de participantes:** o mestre com várias abas conta como 1, porque a presença é por participante.
+- **Teste no local:** com `SESSION_QUALIFY_MINUTES=2`, durante ~3,5 min, com duas salas ao mesmo tempo:
+
+  | Sala | Resultado |
+  | --- | --- |
+  | Mestre sozinho, 2 abas | `minutes_with_2plus = 0`, sem qualificação |
+  | Mestre com 2 abas + convidado | 4 minutos (sem contar em dobro); qualificou aos 2; um único `session_qualified` com `participants: 2` |
+
+  Cada sala teve uma única sessão.
+- Quem testar de novo deve tirar a variável do `.env` depois.
+
 ## T1.6 Applet "Funil" no painel de Administração (P0, 1,5 h)
 
 - `server/api/v1/admin/funnel.get.ts` (`requireAdmin`) devolve as **últimas 8 semanas**:
