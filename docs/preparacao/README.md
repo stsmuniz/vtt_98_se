@@ -27,8 +27,8 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [x] T5.1 Health check — 07/12/2026: local ok (200 com o Postgres ligado; 503 com ele parado; volta a 200 sozinho ao religar); produção `200 {"ok":true,"db":"ok"}` com `no-store`, `noindex` e os cabeçalhos de segurança
 - [x] T5.2 Monitor de disponibilidade — 07/12/2026: UptimeRobot Free, monitores de palavra-chave em `/api/health` (`"ok":true`) e HTTP na home, a cada 5 min; alerta por e-mail testado com URL errada
 - [x] T5.3 Backup do banco (repositório privado `vtt98se-ops`, restauração testada) — 07/12/2026: backup semanal em `stsmuniz/vtt98se-ops`; restauração num `postgres:17` descartável com as 16 contagens iguais às da produção. Chave privada do `age`: com o dono (gerenciador de senhas + cópia offline), nunca no GitHub
-- [ ] T3.2 `noindex` + `og:image` absoluto
-- [ ] T6.1 Domínios: conferência
+- [x] T3.2 `noindex` + `og:image` absoluto — 07/12/2026: em produção, `X-Robots-Tag` + CSP/X-Frame-Options em `/rooms/*` e `/dashboard`, home indexável, `og:image` absoluto (200, image/jpeg); Sharing Debugger mostra a imagem (`og:url` ficou para a T6.2)
+- [x] T6.1 Domínios: conferência — 07/12/2026: `vtt-98-se.vercel.app` (com o caminho), `http://` e o apex respondem 308 para `https://www.vtt98se.com.br`; só o `www` responde 200. Nada a configurar
 - [ ] T4.0 Linha de base de consumo (decisão sobre a T4.8 registrada abaixo)
 
 ### FT2 — Medição e funil

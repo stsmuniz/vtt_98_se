@@ -81,7 +81,8 @@
 
 - **Sitemap:** `server/routes/sitemap.xml.ts` gera o XML com as páginas públicas estáticas (`/`, `/about`, `/screenshots`, `/support`, `/blog`, `/privacidade`, `/termos`) e os posts do blog, lidos no servidor pelo @nuxt/content (`queryCollection(event, 'blog')` [verificar a API do servidor no @nuxt/content 3]). `lastmod` é a data do post.
 - **`public/robots.txt`:** acrescentar `Disallow: /api/` e `Sitemap: https://www.vtt98se.com.br/sitemap.xml`. Não bloquear `/rooms/`, que já tem `noindex` pelo cabeçalho.
-- **Canonical:** no layout `website` (`app/layouts/website.vue`), `useHead({ link: [{ rel: 'canonical', href: siteUrl + route.path }] })`.
+- **Canonical:** no layout `website` (`app/layouts/website.vue`), `useHead({ link: [{ rel: 'canonical', href: absoluteUrl(route.path) }] })`, com `absoluteUrl` de `app/utils/siteUrl.ts` (T3.2).
+- **`og:url`** no mesmo lugar e com o mesmo valor: `useSeoMeta({ ogUrl: absoluteUrl(route.path) })`. O Sharing Debugger acusa a falta dele desde a T3.2. O `fb:app_id` que ele também pede é opcional (só serve para o Facebook Insights): ignorar.
 - **Search Console:** propriedade de domínio verificada por registro TXT no DNS. Enviar o sitemap e depois importar no Bing Webmaster Tools.
 
 **Pronto quando:** o sitemap validar sem erros, o Search Console aceitar o envio e cada página pública tiver um canonical com `www`.
