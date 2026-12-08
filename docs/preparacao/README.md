@@ -37,7 +37,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [ ] T1.2 Catálogo e instrumentação mínima — 08/12/2026: instrumentada e testada no local (`room_created`, `invite_link_copied`, `guest_joined`, `dice_rolled`, `table_activity`, `upload_completed`/`upload_rejected`); falta conferir em produção, no deploy da FT2. `signup_completed` e `session_qualified` vêm com a T1.4 e a T1.5; os da sala de exemplo, com a FT4
 - [ ] T1.4 Primeiro toque (UTM) — 08/12/2026: cookie `vtt98_ft` (`app/plugins/first-touch.client.ts`, `lib/firstTouch.ts`) + `databaseHooks.user.create.after` (`server/utils/acquisition.ts`). Local: cadastro por e-mail com UTM pelo navegador grava `user_acquisition` e `signup_completed`; sem cookie ou com cookie corrompido o cadastro segue; segunda visita não sobrescreve. Falta conferir em produção, inclusive com o login do Google
 - [ ] T1.5 Sessões qualificadas — 08/12/2026: `server/utils/roomSessions.ts` + heartbeat do dono em `events.get.ts`. Local (quórum de 2 min, ~3,5 min de teste): mestre + convidado com 2 abas do mestre contou 4 min (sem dobrar), qualificou uma vez e gerou 1 `session_qualified`; mestre sozinho ficou com 0 min; uma sessão por sala. Falta a conferência de 31 min em produção
-- [ ] T1.6 Applet Funil
+- [ ] T1.6 Applet Funil — 08/12/2026: `/api/v1/admin/funnel` + `AdminFunnelApp.vue` (Administração > Funil), manual cap. 16. Local: com dados semeados, todos os números bateram com o esperado, com e sem contas internas; 403 para não-admin; CSV gerado certo. Falta você conferir em produção e abrir o CSV numa planilha
 - [ ] T7.1 Política v1.4 (no mesmo deploy)
 
 ### FT3 — Proteções de custo

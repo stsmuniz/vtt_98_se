@@ -11,5 +11,6 @@ export const ADMIN_APPLETS: ControlPanelApplet[] = [
   { appId: 'admin-mail', name: 'E-mail', icon: 'mail', description: 'Envia um e-mail com o modelo do VTT 98 SE para usuários escolhidos.' },
   { appId: 'admin-announcements', name: 'Avisos', icon: 'info', description: 'Avisos do sistema mostrados a todos ao entrar.' },
   { appId: 'admin-stats', name: 'Estatísticas', icon: 'monitor', description: 'Usuários, cadastros, conteúdo e salas em números.' },
+  { appId: 'admin-funnel', name: 'Funil', icon: 'search', description: 'Medição de uso por semana: cadastros, salas, convites, sessões e origem.' },
   { appId: 'admin-audit', name: 'Log de auditoria', icon: 'log', description: 'Tudo o que os administradores fizeram, com data e autor.' },
 ]

@@ -2,7 +2,7 @@
 title: Administração
 order: 16
 icon: computer
-description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas e log de auditoria.
+description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas, funil e log de auditoria.
 admin: true
 ---
 
@@ -52,6 +52,22 @@ Avisos do sistema aparecem numa caixa de mensagem para quem abre a área de trab
 ## Estatísticas
 
 Totais de contas (confirmadas, ativas nos últimos 7 dias, novas, suspensas), de conteúdo e de salas abertas, denúncias abertas e um gráfico de cadastros por dia nos últimos 30 dias.
+
+## Funil
+
+Medição de uso das últimas 8 semanas, de segunda a domingo (horário de Brasília). A linha da semana atual ainda está em andamento. Cada linha mostra:
+
+- **Cadastros**: contas criadas.
+- **Mestres com sala** e **Convidaram**: contas diferentes que criaram uma sala ou copiaram o link de convite.
+- **Salas com visitante**: salas diferentes em que alguém além do mestre entrou.
+- **Sessões qualificadas**: sessões de jogo com 30 minutos de 2 ou mais pessoas conectadas, mestre incluído.
+- **Mestres ativos**: mestres com 2 ou mais sessões qualificadas nos 14 dias até o fim da semana.
+- **Até a 1ª ação**: mediana do tempo entre o cadastro e a primeira ação (mexer na mesa, rolar dados, enviar imagem ou criar sala). Entre parênteses, quantos dos cadastrados na semana já agiram.
+- **Visitantes no celular**: fatia das entradas de convidados feitas pelo celular.
+
+Embaixo da tabela fica a **Origem dos cadastros** no período: a campanha (utm_source), o parceiro (ref), o site de onde a pessoa veio ou "direto".
+
+As contas internas ficam de fora por padrão: os administradores e as contas listadas no servidor. Para incluí-las, marque **Incluir contas internas**. **Exportar CSV** salva a tabela e as origens num arquivo que abre em qualquer planilha.
 
 ## Log de auditoria
 

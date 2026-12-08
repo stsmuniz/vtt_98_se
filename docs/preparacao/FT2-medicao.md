@@ -291,6 +291,22 @@ select count(*) as mestres_ativos from (
 
 **Pronto quando:** o applet mostrar números coerentes com os dados de teste, você conseguir explicar cada número e o CSV abrir numa planilha.
 
+**Como ficou (08/12/2026, testado no local):**
+- **Semanas:** de segunda a domingo, no horário de Brasília (`America/Sao_Paulo`). Em UTC, a semana viraria no domingo às 21h. A semana atual aparece marcada como "(atual)".
+- **Contas internas:** saem os administradores e as contas de `ANALYTICS_EXCLUDE_USER_IDS` (ids separados por vírgula).
+  - A variável é opcional. Ponha nela, na Vercel, as contas de teste que não são admin.
+  - A exclusão vale também pelo dono da sala, porque `guest_joined` não traz o id do mestre.
+  - A opção **Incluir contas internas** (`?internal=1`) desliga a exclusão.
+- **Mestres ativos:** conta 2 ou mais sessões qualificadas nos 14 dias até o fim da semana. Na semana atual, conta até agora.
+- **Até a 1ª ação:** mediana entre o `signup_completed` e o primeiro `table_activity`, `dice_rolled`, `upload_completed` ou `room_created` da mesma conta. Só entram os cadastros feitos depois que a medição entrou no ar. A coluna mostra também quantos já agiram.
+- **Origem:** a primeira que existir entre `utm_source`, `ref: <nome>`, o host do referrer e "direto". O período é o das 8 semanas, a partir de `user_acquisition`.
+- **CSV:** separado por `;`, com BOM UTF-8, para o Excel e o LibreOffice em pt-BR abrirem direto. Traz a tabela e, depois de uma linha em branco, as origens.
+- **Ícone:** é a lupa (`search`), porque Estatísticas já usa o monitor.
+- **Teste local:**
+  - dados semeados (dois mestres em duas semanas e um admin com sala, visitantes e sessões): todos os números bateram, com e sem as contas internas;
+  - quem não é admin recebe 403;
+  - no Chrome, o applet abriu, a opção recalculou a tabela e o CSV saiu certo.
+
 ## T7.1 Política v1.4 e termos (P0, 1 h): publicar no mesmo deploy da medição
 
 A coleta começa quando a FT2 entra no ar, então a política precisa descrevê-la nesse mesmo momento.

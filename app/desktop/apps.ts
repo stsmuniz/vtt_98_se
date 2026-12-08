@@ -362,6 +362,15 @@ export const APPS: AppDefinition[] = [
     adminOnly: true,
   },
   {
+    id: 'admin-funnel',
+    title: 'Funil',
+    icon: 'search',
+    component: lazy(() => import('~/components/apps/admin/AdminFunnelApp.vue')),
+    size: { w: 980, h: 640 },
+    minSize: { w: 520, h: 360 },
+    adminOnly: true,
+  },
+  {
     id: 'admin-audit',
     title: 'Log de auditoria',
     icon: 'log',
