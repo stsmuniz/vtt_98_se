@@ -105,6 +105,31 @@ Escolha pelos dados do Funil e das entrevistas da Fase 1 do Plano de Ação; nad
 
 **Pronto quando:** o jogador A move o token atribuído a ele, o jogador B não consegue mover esse token (testado direto na API), o mestre vê o movimento ao vivo, e o movimento sobrevive a salvar e reabrir a sala.
 
+## T5.7 Banco na mesma região da função e do Redis (P1, 2–3 h)
+
+**Motivo (medido em 07/12/2026, ver a T4.0 na FT1):**
+- A função da Vercel roda em iad1 e o Upstash fica em us-east-1, mas o Supabase está em us-west-2.
+- Cada consulta ao banco custa ~45 ms a mais, em série, em toda requisição com sessão.
+
+**O que fazer:**
+1. Criar um projeto Supabase novo em **us-east-1**, no plano Free. A conta comporta 2 projetos grátis [verificar].
+2. Restaurar o último backup da T5.3 (`pg_restore --no-owner`, schemas `public` e `drizzle`) e conferir as contagens.
+3. Conferir que o RLS veio ativo e que `drizzle.__drizzle_migrations` está igual.
+4. Atualizar na Vercel (Production, Preview e Development) e no `.env`: `SUPABASE_URL`, `SUPABASE_PASSWORD`, `SUPABASE_POOLER_HOST` e `SUPABASE_KEY`.
+5. Atualizar os secrets do `vtt98se-ops`: host, ref, senha e CA (o CA costuma ser o mesmo).
+6. Janela curta de manutenção:
+   - parar as escritas;
+   - fazer um dump final;
+   - restaurar o dump no projeto novo;
+   - trocar as variáveis;
+   - fazer o redeploy;
+   - conferir `/api/health` e um login.
+7. Manter o projeto antigo pausado por 2 semanas e depois apagar.
+
+As sessões do better-auth estão na tabela `session` e vão junto, então ninguém precisa entrar de novo.
+
+**Pronto quando:** o tempo até o primeiro byte de `/api/health` ficar igual ao de uma rota sem banco (±10 ms), e o login, as salas e o backup funcionarem no projeto novo.
+
 ## Fora deste guia
 
 - **Fase 9 do rework da interface (VTT98CE, versão para celular):** continua em espera. A T2.6 alimenta a decisão com a lista de pendências do celular.

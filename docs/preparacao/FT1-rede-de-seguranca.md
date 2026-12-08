@@ -138,9 +138,9 @@ Mede o que a seção 2 da visão geral só estima.
 - **Latência entre função e banco:** a função roda em iad1 e o Supabase fica em us-west-2 (Oregon).
   - Medido em produção (tempo até o primeiro byte, 5 amostras): `/api/social-providers`, que não acessa o banco, ~0,18 s; `/api/health`, que roda um `select 1`, ~0,22 s.
   - São **~45 ms a mais por consulta**, em série, em toda requisição que usa o banco.
-  - Alternativa: mudar a região da função para **pdx1** (Portland), vizinha do banco. Do Brasil, a viagem até a função fica ~50–60 ms mais longa, mas cada consulta fica ~45 ms mais curta. Compensa quando a rota faz 2 ou mais consultas (sessão + dados).
-  - Antes de mudar, conferir em que região está o banco do Upstash.
-  - Decidir junto com a T4.0 (troca de 1 linha: `regions` no `vercel.json`/`vercel.ts` ou nas configurações do projeto).
+  - ~~Mudar a função para pdx1~~ (descartado em 07/12/2026). O Upstash fica em **us-east-1**, ao lado da função em iad1. Em pdx1, cada comando Redis (SSE, arraste ao vivo, dados) ficaria ~60 ms mais lento, justo na parte que mais precisa ser rápida.
+  - O caminho certo é o inverso: **levar o banco para us-east-1**. Função, Redis e banco ficariam juntos, e também mais perto do Brasil.
+  - Fica como tarefa no backlog (T5.7), com a restauração da T5.3 já testada.
 
 **Decisão:** se a projeção passar de **70%** de qualquer limite, puxar a T4.8 para a FT3. Se passar de 100% mesmo com a T4.8, levar ao Plano de Ação a decisão entre pay-as-you-go no Upstash e mudança de arquitetura.
 
