@@ -98,6 +98,13 @@ The Starter Kit is static art in `public/kit/{mapas,tokens,documentos}`, served 
 - **Check:** `node scripts/check-kit.mjs` checks the manifest, file existence, WebP format, the declared size and the size limits. Add `--strict` to also enforce the minimum content.
 - **Runtime:** this is plain Node 24 importing the `.ts` manifest (type stripping), so keep `lib/starterKit.ts` free of imports and of TS-only runtime syntax (enums, namespaces).
 
+**Sample Room.** The sample room model lives in `server/assets/sample-room.json`, read through `useStorage('assets:server')`. It references kit ids, never URLs or database ids.
+
+- **Building it:** `scripts/import-kit.mjs <email>` copies the kit into an account. You build the room and scenes in the app, then `scripts/export-sample-room.mjs <roomId> [sceneId ...]` writes the model. It refuses non-kit images, and the room is built from the active **scene**, not the room's saved state.
+- **Cloning:** `cloneSampleRoom(userId, tx?)` in `server/utils/sampleRoom.ts` copies the kit rows, the scenes (with `tokenId`/`documentId` remapped) and the room in one transaction. It never calls Blob and logs no events.
+- **Initiative:** `tokenId` in initiative entries is the token's id inside the scene, which is kept as is.
+- **Shared DB helper:** the `.mjs` scripts connect through `scripts/_db.mjs`, which tries `DATABASE_URL` first and falls back to the Supabase session pooler.
+
 ## Architecture
 
 ### Nuxt layout

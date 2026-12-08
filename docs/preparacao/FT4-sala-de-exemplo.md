@@ -63,38 +63,42 @@ Hoje, depois do cadastro, a pessoa vê uma área de trabalho com pastas vazias. 
 ## T2.2 Sala de Exemplo: modelo e clonagem (P0, 3 h)
 
 **Como o modelo nasce** (você monta visualmente, o código só copia):
-1. Uma ação de desenvolvimento ("Importar Kit Inicial", no applet de Administração ou num script) copia os itens do manifesto para a **sua** biblioteca, como linhas de `tokens`, `scenarios` e `documents` com URLs `/kit/...`.
+1. `node --env-file=.env scripts/import-kit.mjs <email>` copia os itens do manifesto para a **sua** biblioteca, como linhas de `tokens`, `scenarios` e `documents` com URLs `/kit/...` (um item que a conta já tem é pulado; rodar de novo só copia os novos).
 2. Você monta as 3 cenas no editor, posiciona os tokens e os documentos (incluindo o "Bem-vindo, mestre"), desenha o que quiser e define a iniciativa (4 entradas) numa sala sua.
-3. O script `scripts/export-sample-room.mjs <roomId>` lê a sala e as cenas pelo `DATABASE_URL`, troca cada URL `/kit/...` pelo `id` do item do kit e grava `server/assets/sample-room.json`.
-   - **Ele falha** se encontrar qualquer imagem que não seja do kit.
+3. O script `scripts/export-sample-room.mjs <roomId> [sceneId ...]` lê a sala e as cenas (pelo `DATABASE_URL`, ou pelo Supabase com `DATABASE_URL=` vazio), troca cada URL `/kit/...` pelo `id` do item do kit e grava `server/assets/sample-room.json`.
+   - Sem `sceneId`s, exporta a cena ativa da sala mais as outras cenas do dono que usam um cenário do kit.
+   - A sala de exemplo nasce da **cena** ativa (via `buildRoomSnapshotFromScene`), não do estado salvo da sala: salve na cena o que deve aparecer. Da sala vêm o nome, as tags, as configurações e a iniciativa.
+   - **Ele falha** se encontrar qualquer imagem que não seja do kit, ou uma entrada de iniciativa cujo token não esteja salvo na cena ativa.
+   - `version` sobe a cada exportação.
 
 **Formato do modelo** (`server/assets/sample-room.json`, versionado no git):
 ```jsonc
 {
   "version": 1,
-  "room": { "name": "Sala de Exemplo", "settings": { "requireApproval": false } },
+  "room": { "name": "Sala de Exemplo", "tags": [], "settings": { "requireApproval": false } },
   "scenarios": ["mapa-corredor", "mapa-investigacao", "mapa-rua"],
   "tokens": ["token-investigadora-1", "..."],
   "documents": ["doc-carta", "doc-foto", "doc-relatorio", "doc-bem-vindo"],
   "scenes": [
     { "name": "Corredor do prédio abandonado", "scenario": "mapa-corredor",
-      "width": 1920, "height": 1080, "startingPosition": null,
-      "tokens": [ { "kit": "token-investigadora-1", "x": 100, "y": 200, "...": "demais campos de SceneToken" } ],
+      "width": 1920, "height": 1080, "tags": [], "startingPosition": null,
+      "tokens": [ { "kit": "token-investigadora-1", "id": 1734000000000, "x": 100, "y": 200, "...": "demais campos de SceneToken, sem tokenId/documentId/image/fullImage" } ],
       "drawings": [] }
   ],
   "activeScene": 0,
-  "initiative": [ { "name": "Investigadora", "kit": "token-investigadora-1", "value": "18" } ]
+  // tokenId = `id` do token NA CENA ativa (não o id da biblioteca): ele é copiado sem mudar
+  "initiative": [ { "name": "Investigadora", "tokenId": 1734000000000, "value": "18" } ]
 }
 ```
 
-**Clonagem** em `server/utils/sampleRoom.ts`, com `cloneSampleRoom(userId)` em `useDrizzle().transaction(...)`:
+**Clonagem** em `server/utils/sampleRoom.ts`, com `cloneSampleRoom(userId, tx?)` em `useDrizzle().transaction(...)` (ou dentro da transação `tx` de quem chama, como a T2.3). O modelo é lido de `useStorage('assets:server')` e conferido contra o manifesto uma vez por instância; se faltar ou não bater, a clonagem responde 503:
 1. Insere na biblioteca do usuário as linhas de `scenarios`, `tokens` e `documents`, com as URLs `/kit/...`, a tag `kit` e o nome sem "(Cópia)".
 2. Insere as 3 `scenes`, remapeando `scenarioId`, `tokenId` e `documentId` (de `kit` para os IDs recém-criados) e preenchendo `image`/`fullImage` com as URLs do kit.
 3. Insere a sala:
    - `code` gerado por `generateRoomCode()` (`server/utils/api.ts`);
    - `sceneId` da cena ativa e `snapshot` montado por `buildRoomSnapshotFromScene` (o mesmo usado em `rooms/index.post.ts`);
-   - `initiative` remapeada, sem senha.
-4. Devolve `{ roomId, code }`.
+   - `initiative` copiada (os ids de token na cena não mudam), sem senha.
+4. Devolve `{ roomId, code, version }`. Não registra eventos: isso fica com quem chama (T2.3).
 
 **Efeitos:**
 - **Zero operação de Blob e zero uso de cota.** Os itens aparecem nas pastas do usuário com a tag `kit`, e ele pode usá-los, editá-los ou excluí-los. Excluir uma linha nunca afeta o arquivo nem outros usuários (T4.6a ignora `/kit/`).
