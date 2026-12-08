@@ -195,6 +195,16 @@ O catálogo foi conferido contra o código. **Os eventos em negrito são o míni
 - abrir `/?utm_source=teste&utm_medium=manual&utm_campaign=t1` numa janela anônima e criar conta por e-mail grava os três valores em `user_acquisition`;
 - o mesmo vale com o login do Google.
 
+**Como ficou (08/12/2026, testado no local):**
+- **No better-auth 1.7** o hook recebe `(user, ctx)`:
+  - a rota está em `ctx.path`: `/sign-up/email` ou `/callback/:id`, com o provedor em `ctx.params.id`;
+  - os cabeçalhos estão em `ctx.headers` ou em `ctx.request.headers`.
+- **O hook `after` roda depois do commit** (`queueAfterTransactionHook`), então a FK de `user_acquisition` já encontra o usuário.
+- **Um erro lançado no hook é relançado pelo better-auth e derrubaria o cadastro.** Por isso `recordSignup` não espera a gravação e nunca lança. A gravação fica viva com `keepAliveUntil`, o `waitUntil` do `@vercel/functions`, que está em `server/utils/analytics.ts`.
+- **Toda conta nova ganha uma linha em `user_acquisition`.** Sem cookie, só o `method` vem preenchido, e assim o funil sabe contar quem chegou "direto".
+- **O cookie só é gravado quando há o que atribuir:** UTM, `ref` ou um referrer de outro host. Os valores vão em minúsculas e são cortados em 80 caracteres. Fora de `https`, o cookie sai sem `Secure`, para funcionar em `localhost`.
+- **Limitação conhecida:** quem volta do provedor no login social chega com o referrer do provedor (por exemplo `accounts.google.com`). Se essa pessoa ainda não tinha cookie, ele é gravado nessa hora, mas a conta dela já foi criada. Só pesaria num segundo cadastro no mesmo navegador dentro de 30 dias.
+
 ## T1.5 Sessões qualificadas (P0, 1,5 h)
 
 **Definição:** uma **sessão** existe enquanto o mestre (dono) está conectado à sala. Ela é **qualificada** quando soma **30 minutos** com 2 ou mais pessoas conectadas, mestre incluído. Uma sessão sem o mestre não conta, porque sem ele nada se move.

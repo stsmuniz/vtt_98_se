@@ -7,6 +7,17 @@ import { useDrizzle } from './drizzle'
 // Eventos de medição gravados pelo próprio servidor (catálogo em lib/analyticsEvents.ts).
 // Bloqueadores de anúncio não os alcançam, e o cliente não consegue forjá-los.
 
+/**
+ * Mantém a função viva até `promise` terminar, sem atrasar a resposta. Na Vercel quem garante isso
+ * é o `waitUntil` do `@vercel/functions` (o `event.waitUntil` do Nitro, no preset Node, só guarda
+ * a promise numa lista); fora dela, a promise só segue em segundo plano. A promise deve tratar os
+ * próprios erros.
+ */
+export function keepAliveUntil(event: H3Event | null, promise: Promise<unknown>): void {
+    event?.waitUntil?.(promise)
+    waitUntil(promise)
+}
+
 export interface TrackServerData {
     userId?: string | null
     anonId?: string | null
@@ -15,10 +26,8 @@ export interface TrackServerData {
 }
 
 /**
- * Grava um evento sem atrasar a resposta e sem nunca lançar erro: a medição não pode derrubar
- * a rota que a chama. Na Vercel, o `waitUntil` do `@vercel/functions` mantém a função viva até
- * o insert terminar (o `event.waitUntil` do Nitro, no preset Node, só guarda a promise numa
- * lista); fora dela, a promise só segue em segundo plano.
+ * Grava um evento sem atrasar a resposta (`keepAliveUntil`) e sem nunca lançar erro: a medição
+ * não pode derrubar a rota que a chama.
  */
 export function trackServer(event: H3Event | null, type: ServerEventType, data: TrackServerData = {}): void {
     try {
@@ -39,8 +48,7 @@ export function trackServer(event: H3Event | null, type: ServerEventType, data: 
             .catch((error: unknown) => {
                 console.error(`Erro ao gravar o evento de medição "${type}":`, error)
             })
-        event?.waitUntil?.(promise)
-        waitUntil(promise)
+        keepAliveUntil(event, promise)
     } catch (error) {
         console.error(`Erro ao registrar o evento de medição "${type}":`, error)
     }

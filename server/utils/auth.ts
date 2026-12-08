@@ -8,6 +8,7 @@ import * as schema from "../db/schema"
 import { sendPasswordResetMail, sendVerificationMail } from "./mailer"
 import { collectUserAssets, purgeUserAssets, type UserAssets } from "./accountCleanup"
 import { consumeRateLimit } from "./rateLimit"
+import { recordSignup, type AuthHookContext } from "./acquisition"
 import { socialProviderCredentials } from "./socialProviders"
 
 const db = useDrizzle()
@@ -164,6 +165,18 @@ export const auth = betterAuth({
                 })
             }
         }),
+    },
+    databaseHooks: {
+        user: {
+            create: {
+                // Medição (FT2/T1.4): origem da conta (cookie `vtt98_ft`) e evento `signup_completed`.
+                // Roda depois do commit; `recordSignup` não espera a gravação e nunca lança, porque
+                // um erro aqui seria relançado pelo better-auth e derrubaria o cadastro.
+                after: async (user, ctx) => {
+                    recordSignup(user.id, ctx as AuthHookContext | null)
+                },
+            },
+        },
     },
     // Papel de administrador (coluna `user.role`) e banimento (`user.banned`): conta banida não
     // consegue abrir sessão. As permissões (lib/adminAccess.ts) deixam de fora "impersonar".
