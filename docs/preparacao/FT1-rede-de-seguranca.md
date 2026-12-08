@@ -124,6 +124,24 @@ Mede o que a seção 2 da visão geral só estima.
 4. Calcular **comandos Redis por participante-hora** e **GB-h por hora de sala aberta**, e projetar para 60 sessões de 3 h por mês com 5 participantes.
 5. Registrar na tabela "Medições" do [README.md](README.md).
 
+**Passo 1, feito em 07/12/2026** (`npx vercel@latest inspect <url> --json`; o CLI 59 instalado não mostra esses campos):
+- **Uma função só:** o preset `vercel` do Nitro gera uma única função, `__fallback`, para todas as rotas. As outras entradas são aliases dela. Valores:
+  - `memorySize` **2048 MB**;
+  - `timeout` (maxDuration) **300 s**;
+  - região **iad1** (Washington, EUA);
+  - Node 24, Fluid compute.
+- **Consequência para o SSE:** cada stream de `/api/rooms/[code]/events` cai depois de 5 min, e o `EventSource` reconecta sozinho.
+  - Isso dá **12 invocações por participante-hora só de reconexão**.
+  - Cada reconexão gasta os comandos Redis de entrada: inscrição no canal, rascunho e presença.
+  - Some a isso o heartbeat a cada 20 s.
+  - Usar essas referências ao calcular a projeção.
+- **Latência entre função e banco:** a função roda em iad1 e o Supabase fica em us-west-2 (Oregon).
+  - Medido em produção (tempo até o primeiro byte, 5 amostras): `/api/social-providers`, que não acessa o banco, ~0,18 s; `/api/health`, que roda um `select 1`, ~0,22 s.
+  - São **~45 ms a mais por consulta**, em série, em toda requisição que usa o banco.
+  - Alternativa: mudar a região da função para **pdx1** (Portland), vizinha do banco. Do Brasil, a viagem até a função fica ~50–60 ms mais longa, mas cada consulta fica ~45 ms mais curta. Compensa quando a rota faz 2 ou mais consultas (sessão + dados).
+  - Antes de mudar, conferir em que região está o banco do Upstash.
+  - Decidir junto com a T4.0 (troca de 1 linha: `regions` no `vercel.json`/`vercel.ts` ou nas configurações do projeto).
+
 **Decisão:** se a projeção passar de **70%** de qualquer limite, puxar a T4.8 para a FT3. Se passar de 100% mesmo com a T4.8, levar ao Plano de Ação a decisão entre pay-as-you-go no Upstash e mudança de arquitetura.
 
 **Pronto quando:** a linha da tabela estiver preenchida e a decisão sobre a T4.8, registrada.

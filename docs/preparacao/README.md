@@ -29,7 +29,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [x] T5.3 Backup do banco (repositório privado `vtt98se-ops`, restauração testada) — 07/12/2026: backup semanal em `stsmuniz/vtt98se-ops`; restauração num `postgres:17` descartável com as 16 contagens iguais às da produção. Chave privada do `age`: com o dono (gerenciador de senhas + cópia offline), nunca no GitHub
 - [x] T3.2 `noindex` + `og:image` absoluto — 07/12/2026: em produção, `X-Robots-Tag` + CSP/X-Frame-Options em `/rooms/*` e `/dashboard`, home indexável, `og:image` absoluto (200, image/jpeg); Sharing Debugger mostra a imagem (`og:url` ficou para a T6.2)
 - [x] T6.1 Domínios: conferência — 07/12/2026: `vtt-98-se.vercel.app` (com o caminho), `http://` e o apex respondem 308 para `https://www.vtt98se.com.br`; só o `www` responde 200. Nada a configurar
-- [ ] T4.0 Linha de base de consumo (decisão sobre a T4.8 registrada abaixo)
+- [ ] T4.0 Linha de base de consumo (decisão sobre a T4.8 registrada abaixo) — passo 1 feito em 07/12/2026: função única, 2048 MB, 300 s, iad1 (detalhes e a questão da região na FT1); falta a sessão real
 
 ### FT2 — Medição e funil
 - [ ] T1.1 Tabelas de medição
