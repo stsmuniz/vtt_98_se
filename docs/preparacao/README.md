@@ -1,0 +1,106 @@
+# Preparação para o lançamento: andamento
+
+Guia técnico (v2, 07/12/2026) dividido em fases. Comece pela [visão geral](00-visao-geral.md): ela traz o que mudou em relação à v1, os limites dos planos gratuitos, as convenções, o mapa de tarefas e os critérios dos portões.
+
+| Fase | Arquivo | Semanas | Portão | Situação |
+| --- | --- | --- | --- | --- |
+| FT1 | [Rede de segurança](FT1-rede-de-seguranca.md) | 1 (07/12 a 13/12) | A | ⬜ não iniciada |
+| FT2 | [Medição e funil](FT2-medicao.md) | 1 a 2 (até 20/12) | A | ⬜ não iniciada |
+| FT3 | [Proteções de custo](FT3-protecoes-de-custo.md) | 2 (14/12 a 20/12) | A | ⬜ não iniciada |
+| FT4 | [Kit Inicial e Sala de Exemplo](FT4-sala-de-exemplo.md) | 3 (21/12 a 27/12, margem até 03/01) | A | ⬜ não iniciada |
+| **Portão A** | Roteiro na seção 5 da visão geral | fim da semana 3 | — | ⬜ |
+| FT5 | [Convites e descoberta](FT5-convites-e-descoberta.md) | 4 a 5 | B | ⬜ não iniciada |
+| FT6 | [Primeiros passos e celular](FT6-primeiros-passos-e-celular.md) | 5 a 6 | B | ⬜ não iniciada |
+| FT7 | [Cotas, uso e erros](FT7-cotas-uso-e-erros.md) | 6 a 7 | B | ⬜ não iniciada |
+| FT8 | [Resiliência e prova de carga](FT8-resiliencia-e-carga.md) | 7 a 8 (até 31/01/2027) | B | ⬜ não iniciada |
+| **Portão B** | Checklist no fim da FT8 | fim da semana 8 | — | ⬜ |
+| — | [Backlog](backlog.md) | 9 em diante | — | escolher pelos dados |
+
+Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada.
+
+**Estudo em aberto:** [infraestrutura na AWS](estudo-infra-aws.md) (07/12/2026). Compara ficar na Vercel, o Lightsail e a AWS com serviços dedicados, e avalia Socket.IO no lugar de SSE + Redis. Ainda sem decisão; a escolha pode mudar várias tarefas das FT1 a FT8 (seção 7 do estudo).
+
+## Tarefas
+
+### FT1 — Rede de segurança
+- [ ] T7.4 Varredura de segredos
+- [ ] T5.1 Health check
+- [ ] T5.2 Monitor de disponibilidade
+- [ ] T5.3 Backup do banco (repositório privado `vtt98se-ops`, restauração testada)
+- [ ] T3.2 `noindex` + `og:image` absoluto
+- [ ] T6.1 Domínios: conferência
+- [ ] T4.0 Linha de base de consumo (decisão sobre a T4.8 registrada abaixo)
+
+### FT2 — Medição e funil
+- [ ] T1.1 Tabelas de medição
+- [ ] T1.3 Helper, endpoint e `trackServer`
+- [ ] T1.2 Catálogo e instrumentação mínima
+- [ ] T1.4 Primeiro toque (UTM)
+- [ ] T1.5 Sessões qualificadas
+- [ ] T1.6 Applet Funil
+- [ ] T7.1 Política v1.4 (no mesmo deploy)
+
+### FT3 — Proteções de custo
+- [ ] T4.6a Apagar arquivo ao excluir/substituir
+- [ ] T4.2 Pipeline WebP
+- [ ] T4.4 Chaves gerais
+- [ ] T4.8 Reduzir comandos Redis (só se a T4.0 indicar; senão, na FT7)
+
+### FT4 — Kit Inicial e Sala de Exemplo
+- [ ] T2.1 Kit Inicial estático e créditos
+- [ ] T2.2 Sala de Exemplo (modelo + clonagem)
+- [ ] T2.3 Gatilho, idempotência e restauração
+- [ ] Teste de aceitação do Portão A
+
+### FT5 — Convites e descoberta
+- [ ] T3.1 Card de convite
+- [ ] T3.3 Janela Convidar jogadores
+- [ ] T3.4 Rodapé do jogador com UTM
+- [ ] T3.5 Teste dos cards
+- [ ] T6.2 Sitemap, robots, canonical, Search Console
+
+### FT6 — Primeiros passos e celular
+- [ ] T2.6 Jogador no celular (lista de pendências registrada abaixo)
+- [ ] T2.5 Estados vazios
+- [ ] T2.4 Janela Bem-vindo
+
+### FT7 — Cotas, uso e erros
+- [ ] T4.1 Cotas por conta
+- [ ] T4.3 Limites de taxa que faltam
+- [ ] T5.4 Captura de erros
+- [ ] T4.5 Monitor de uso + job diário
+- [ ] T4.8 (se não entrou na FT3)
+
+### FT8 — Resiliência e prova de carga
+- [ ] T5.5 Resiliência do tempo real
+- [ ] T5.6 Teste de carga e consumo
+- [ ] T7.2 Exclusão de conta: cobertura
+- [ ] T7.3 Revisão de uploads
+- [ ] Checklist do Portão B
+
+## Como trabalhar uma fase com o Claude Code
+
+1. Abra uma sessão nova e peça, por exemplo: *"Vamos implementar a FT1 conforme `docs/preparacao/FT1-rede-de-seguranca.md`. Comece pela T7.4."*
+2. Uma tarefa por vez. Para cada uma: implementar → testar localmente (Postgres do `docker-compose.yml`) → conferir o critério de pronto → marcar aqui.
+3. **Migrações:** primeiro o local, depois o Supabase (`DATABASE_URL= npx drizzle-kit migrate --config drizzle.config.ts`) e só então o deploy (push em `main`).
+4. O critério de pronto em produção é você quem confere. Anote aqui o que foi testado e quando.
+5. Se o código divergir do que a fase descreve (o guia foi escrito em 07/12/2026), vale o código: corrija a fase.
+
+## Medições (T4.0, T5.6 e rituais)
+
+| Data | Tipo | Participantes × horas | Upstash (comandos) | Vercel (invocações / GB-h / CPU) | Blob (armaz. / ops) | Banco (MB) | Projeção 60 sessões/mês | Decisão |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | T4.0 linha de base | | | | | | | |
+
+## Decisões técnicas
+
+| Data | Decisão | Motivo |
+| --- | --- | --- |
+| 07/12/2026 | Kit Inicial como arquivos estáticos em `public/kit/` | Zero Blob e zero cota; nunca é apagado pela limpeza de conta |
+| 07/12/2026 | Sessões qualificadas medidas no heartbeat SSE do mestre | A presença já está no Redis; zero invocação ou comando extra |
+| 07/12/2026 | Backup num repositório privado separado, cifrado com `age` | O repositório do app é público |
+| 07/12/2026 | Sala de demonstração rebaixada para P1 condicional | Cada visitante custa stream SSE + comandos Redis por hora |
+
+## Pendências do celular (T2.6)
+
+_(preencher na FT6; o que não bloqueia o jogador vira insumo da Fase 9 do rework, VTT98CE)_
