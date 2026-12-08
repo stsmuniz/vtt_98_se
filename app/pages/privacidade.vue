@@ -230,6 +230,11 @@ const toc = [
               <td>Estados Unidos</td>
             </tr>
             <tr>
+              <td>SendPulse Inc.</td>
+              <td>Envio dos e-mails do serviço (confirmação de cadastro, troca de senha e avisos sobre a conta ou o serviço), que recebe o seu e-mail e o texto da mensagem</td>
+              <td>Estados Unidos e outros países, conforme o contrato de tratamento de dados do prestador</td>
+            </tr>
+            <tr>
               <td>GitHub Inc.</td>
               <td>Armazenamento das cópias de segurança do banco de dados, cifradas antes do envio (o GitHub não consegue lê-las)</td>
               <td>Estados Unidos</td>
