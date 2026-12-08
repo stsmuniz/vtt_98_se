@@ -4,7 +4,7 @@ Guia técnico (v2, 07/12/2026) dividido em fases. Comece pela [visão geral](00-
 
 | Fase | Arquivo | Semanas | Portão | Situação |
 | --- | --- | --- | --- | --- |
-| FT1 | [Rede de segurança](FT1-rede-de-seguranca.md) | 1 (07/12 a 13/12) | A | ⬜ não iniciada |
+| FT1 | [Rede de segurança](FT1-rede-de-seguranca.md) | 1 (07/12 a 13/12) | A | 🟨 em andamento |
 | FT2 | [Medição e funil](FT2-medicao.md) | 1 a 2 (até 20/12) | A | ⬜ não iniciada |
 | FT3 | [Proteções de custo](FT3-protecoes-de-custo.md) | 2 (14/12 a 20/12) | A | ⬜ não iniciada |
 | FT4 | [Kit Inicial e Sala de Exemplo](FT4-sala-de-exemplo.md) | 3 (21/12 a 27/12, margem até 03/01) | A | ⬜ não iniciada |
@@ -23,8 +23,8 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 ## Tarefas
 
 ### FT1 — Rede de segurança
-- [ ] T7.4 Varredura de segredos
-- [ ] T5.1 Health check
+- [x] T7.4 Varredura de segredos — 07/12/2026: gitleaks 8.30.1 em todas as refs (86 commits), sem achados; secret scanning e push protection ativos no GitHub, 0 alertas
+- [ ] T5.1 Health check — 07/12/2026: local ok (200 com o Postgres ligado; 503 com ele parado; volta a 200 sozinho ao religar). Falta conferir em produção depois do deploy
 - [ ] T5.2 Monitor de disponibilidade
 - [ ] T5.3 Backup do banco (repositório privado `vtt98se-ops`, restauração testada)
 - [ ] T3.2 `noindex` + `og:image` absoluto

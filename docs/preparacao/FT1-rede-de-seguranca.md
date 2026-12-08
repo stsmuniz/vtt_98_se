@@ -22,6 +22,12 @@ O repositório `stsmuniz/vtt_98_se` é **público**, então qualquer segredo que
 
 **Pronto quando:** a varredura terminar sem achados (ou com todos os achados resolvidos) e o push protection estiver ativo.
 
+**Resultado (07/12/2026):**
+- `gitleaks git --log-opts="--all" --redact`: 86 commits, nenhum achado.
+- `gitleaks dir` na pasta: 14 achados, todos em arquivos ignorados pelo git e nunca versionados (`.env`, `.env.local`, `.nuxt/`).
+- No GitHub, *secret scanning* e *push protection* já estavam ativos, com 0 alertas. Os padrões genéricos (*non-provider patterns*) e a checagem de validade continuam desligados; são opcionais.
+- Para repetir: `winget install Gitleaks.Gitleaks`, depois `gitleaks git --log-opts="--all" --redact .`.
+
 ## T5.1 Health check (P0, 0,5 h)
 
 - Novo `server/api/health.get.ts`, fora de `/api/v1` para não passar pelo middleware de sessão:
