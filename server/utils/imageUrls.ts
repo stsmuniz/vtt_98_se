@@ -1,6 +1,7 @@
 import { and, eq, inArray, or } from 'drizzle-orm'
 import { createError } from 'h3'
 import * as schema from '../db/schema'
+import { KIT_URL_PREFIX } from '../../lib/starterKit'
 
 // Quais URLs de imagem podem ser gravadas nos JSON de tokens (cena, sala, rascunho ao vivo).
 //
@@ -8,14 +9,14 @@ import * as schema from '../db/schema'
 // os visitantes (inclusive anônimos). Sem conferir, o mestre poderia apontar `image` para
 // qualquer endereço — fazendo o navegador de cada visitante buscar um servidor de terceiros
 // (vazando IP e user agent) — ou para o Blob de outro usuário. Vale:
-// - caminho relativo de arquivo público do próprio app (`/assets/`);
+// - caminho relativo de arquivo público do próprio app (`/assets/` e o Kit Inicial em `/kit/`);
 // - arquivo do NOSSO store do Vercel Blob (o id do store vem do BLOB_READ_WRITE_TOKEN);
 // - URL que já estava gravada naquela mesma cena/sala (dados antigos continuam salvando);
 // - imagem de um token, documento ou cenário do próprio usuário (cobre uma troca de store).
 // As pastas antigas `public/tokens`, `public/scenarios` e `public/maps` (imagens de teste) foram
 // removidas em 07/12/2026, junto com as linhas do banco que apontavam para elas.
 
-const LEGACY_PREFIXES = ['/assets/']
+const LEGACY_PREFIXES = ['/assets/', KIT_URL_PREFIX]
 
 /** Host público do nosso store do Blob, ou `null` se não der para saber (aceita qualquer store). */
 function ownBlobHost(): string | null {

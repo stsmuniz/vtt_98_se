@@ -47,7 +47,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [ ] T4.8 Reduzir comandos Redis (só se a T4.0 indicar; senão, na FT7)
 
 ### FT4 — Kit Inicial e Sala de Exemplo
-- [ ] T2.1 Kit Inicial estático e créditos
+- [ ] T2.1 Kit Inicial estático e créditos — 08/12/2026: código pronto: manifesto `lib/starterKit.ts` (licenças CC0, CC BY 3.0/4.0 ou própria; `sources` registra material de terceiros com link e data do download), `/kit/` aceito em `imageUrls.ts`, seção "Kit Inicial" nos créditos do `about` (gerada do manifesto, some enquanto ele está vazio) e `scripts/check-kit.mjs` (testado com itens temporários: tamanho errado, PNG com extensão .webp, arquivo ausente, id repetido, licença sem origem e arquivo fora do manifesto). Falta a arte: 3 mapas, 10 tokens e 4 documentos, e `node scripts/check-kit.mjs --strict` passar
 - [ ] T2.2 Sala de Exemplo (modelo + clonagem)
 - [ ] T2.3 Gatilho, idempotência e restauração
 - [ ] Teste de aceitação do Portão A

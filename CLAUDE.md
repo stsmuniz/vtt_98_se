@@ -88,6 +88,16 @@ Product events go to `analytics_events`. Their catalog lives in `lib/analyticsEv
 
 **Releasing images.** Deleting a row (`deleteOwnedRow`) or replacing its image (`updateUploadableResource`) frees the Blob files that no row references anymore. This goes through `releaseImages` and `deleteUnreferencedBlobs` in `server/utils/accountCleanup.ts`. `scripts/blob-orphans.mjs` sweeps orphans (dry-run by default, `--delete` to remove).
 
+### Starter Kit (FT4)
+
+The Starter Kit is static art in `public/kit/{mapas,tokens,documentos}`, served from the deploy. It never touches Blob or anyone's quota, and the Blob cleanup ignores it, since `isOwnBlobUrl` only matches Blob hosts.
+
+- **Manifest:** `lib/starterKit.ts` (`STARTER_KIT`) is the single list of items. Each item has a stable `id`, its file and dimensions, a license (`CC0-1.0`, `CC-BY-3.0`, `CC-BY-4.0` or `proprio`) and its author. Third-party material used to compose an item goes in `sources`, with the page link and the download date.
+- **License rules:** no non-commercial, CC BY-SA or GPL art, and no official art of any brand. The repo is public, so every license must allow redistribution.
+- **Credits:** the "Kit Inicial" credits on `app/pages/about.vue` are generated from the manifest.
+- **Check:** `node scripts/check-kit.mjs` checks the manifest, file existence, WebP format, the declared size and the size limits. Add `--strict` to also enforce the minimum content.
+- **Runtime:** this is plain Node 24 importing the `.ts` manifest (type stripping), so keep `lib/starterKit.ts` free of imports and of TS-only runtime syntax (enums, namespaces).
+
 ## Architecture
 
 ### Nuxt layout
@@ -136,7 +146,7 @@ Resources (`scenes`, `scenarios`, `tokens`) follow the same REST shape: `index.g
 
 Create endpoints (`scenarios`, `tokens`, and `scenes` when duplicating) accept **either** `multipart/form-data` (new upload — image file required) or `application/json` (duplicate-from-existing — reuses an existing image URL, name gets a `" (Cópia)"` suffix) — branch on the `content-type` header, matching the existing handlers.
 
-Uploaded files go through `server/utils/imageStorage.ts`'s `storeImage()`: it resizes the image with `sharp` if either dimension exceeds 500px (preserving aspect ratio via `fit: 'inside'`), then uploads to Vercel Blob (`@vercel/blob`, reads `BLOB_READ_WRITE_TOKEN` automatically) under a resource-specific prefix (`scenarios/<file>`, `tokens/<file>`). The `image` column stores the full public Blob URL, and `width`/`height` are overwritten with the post-resize dimensions so they stay consistent with the stored file. (The pre-Blob test images in `public/tokens`, `public/scenarios` and `public/maps` and the rows pointing at them were removed on 2026-12-07; the only relative image prefix still accepted by `isAllowedImageUrl` is `/assets/` — add `/kit/` there when the Starter Kit lands, see FT4.)
+Uploaded files go through `server/utils/imageStorage.ts`'s `storeImage()`: it resizes the image with `sharp` if either dimension exceeds 500px (preserving aspect ratio via `fit: 'inside'`), then uploads to Vercel Blob (`@vercel/blob`, reads `BLOB_READ_WRITE_TOKEN` automatically) under a resource-specific prefix (`scenarios/<file>`, `tokens/<file>`). The `image` column stores the full public Blob URL, and `width`/`height` are overwritten with the post-resize dimensions so they stay consistent with the stored file. (The pre-Blob test images in `public/tokens`, `public/scenarios` and `public/maps` and the rows pointing at them were removed on 2026-12-07; the relative image prefixes accepted by `isAllowedImageUrl` are `/assets/` and the Starter Kit's `/kit/`.)
 
 `server/utils/resources.ts` holds response-shaping helpers (e.g. `sceneResource`) that flatten a Drizzle relational query result (`{ scenes: {...}, scenarios: {...} }`) into the API's response shape — add new shapers here rather than reshaping ad hoc in route handlers.
 

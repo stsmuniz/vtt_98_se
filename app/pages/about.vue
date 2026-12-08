@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { KIT_PROJECT_AUTHOR, kitCredits } from '~~/lib/starterKit'
+
+const kitCreditList = kitCredits()
+
 definePageMeta({
   layout: 'website'
 })
@@ -85,6 +89,19 @@ useSeoMeta({
         <li><strong>Tinos</strong> (equivalente livre do Times New Roman), <strong>Liberation Sans</strong> (equivalente livre do Arial) e <strong>Open Sans</strong> — as fontes do site, dos títulos das pastas e da tela de desligamento, sob a licença SIL Open Font License.</li>
         <li><strong>98.css</strong>, de Jordan Scales — o estilo dos botões, janelas e controles, sob licença MIT.</li>
       </ul>
+      <template v-if="kitCreditList.length">
+        <h3>Kit Inicial</h3>
+        <p>Os mapas, tokens e documentos que vêm prontos na sua biblioteca usam:</p>
+        <ul class="credits-list">
+          <li v-for="(credit, index) in kitCreditList" :key="index">
+            <strong>{{ credit.itemName }}</strong><template v-if="credit.title"> ({{ credit.title }})</template><template v-if="credit.author !== KIT_PROJECT_AUTHOR">,
+            de {{ credit.author }}</template> —
+            <a v-if="credit.licenseUrl" :href="credit.licenseUrl" target="_blank" rel="noopener">{{ credit.licenseLabel }}</a>
+            <template v-else>{{ credit.licenseLabel }}</template><template v-if="credit.sourceUrl">
+              (<a :href="credit.sourceUrl" target="_blank" rel="noopener">origem</a>)</template>.
+          </li>
+        </ul>
+      </template>
       <p>Windows é marca registrada da Microsoft. O VTT 98 SE é um projeto independente, sem qualquer ligação com a empresa.</p>
     </section>
   </article>

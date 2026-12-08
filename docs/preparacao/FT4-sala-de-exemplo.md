@@ -35,7 +35,8 @@ Hoje, depois do cadastro, a pessoa vê uma área de trabalho com pastas vazias. 
     fullFile?: string; fullWidth?: number; fullHeight?: number   // documentos
     tags: string[]                   // sempre inclui 'kit'
     attributes?: { name: string, value: string }[]               // tokens
-    license: 'CC0-1.0' | 'CC-BY-4.0' | 'proprio'
+    license: 'CC0-1.0' | 'CC-BY-3.0' | 'CC-BY-4.0' | 'proprio'   // 3.0: game-icons.net
+    sources?: KitSource[]            // material de terceiros usado na composição (tiles, foto, textura)
     author: string
     sourceUrl?: string
   }
