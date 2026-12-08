@@ -37,11 +37,11 @@ useSeoMeta({
   ogTitle: 'Criar Conta - VTT 98 SE',
   description: 'Cadastre-se gratuitamente no VTT 98 SE e comece a mestrar suas sessões de RPG com facilidade.',
   ogDescription: 'Cadastre-se gratuitamente no VTT 98 SE e comece a mestrar suas sessões de RPG com facilidade.',
-  ogImage: '/assets/screenshots/compartilhamento.jpg',
+  ogImage: absoluteUrl(SHARE_IMAGE_PATH),
   twitterCard: 'summary_large_image',
   twitterTitle: 'Criar Conta - VTT 98 SE',
   twitterDescription: 'Cadastre-se gratuitamente no VTT 98 SE e comece a mestrar suas sessões de RPG com facilidade.',
-  twitterImage: '/assets/screenshots/compartilhamento.jpg',
+  twitterImage: absoluteUrl(SHARE_IMAGE_PATH),
 })
 
 const route = useRoute()

@@ -8,11 +8,11 @@ useSeoMeta({
   ogTitle: 'Sobre - VTT 98 SE',
   description: 'Conheça a história, filosofia e arquitetura do VTT 98 SE, uma plataforma virtual tabletop simples e rápida inspirada na era Windows 98.',
   ogDescription: 'Conheça a história, filosofia e arquitetura do VTT 98 SE, uma plataforma virtual tabletop simples e rápida inspirada na era Windows 98.',
-  ogImage: '/assets/screenshots/compartilhamento.jpg',
+  ogImage: absoluteUrl(SHARE_IMAGE_PATH),
   twitterCard: 'summary_large_image',
   twitterTitle: 'Sobre - VTT 98 SE',
   twitterDescription: 'Conheça a história, filosofia e arquitetura do VTT 98 SE, uma plataforma virtual tabletop simples e rápida inspirada na era Windows 98.',
-  twitterImage: '/assets/screenshots/compartilhamento.jpg',
+  twitterImage: absoluteUrl(SHARE_IMAGE_PATH),
 })
 </script>
 <template>

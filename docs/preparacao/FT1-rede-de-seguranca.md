@@ -101,6 +101,8 @@ O repositório `stsmuniz/vtt_98_se` é **público**, então qualquer segredo que
 
 **Pronto quando:** `curl -I https://www.vtt98se.com.br/rooms/qualquer` mostrar `X-Robots-Tag` e os cabeçalhos de segurança, e o Sharing Debugger do Facebook mostrar a imagem da home.
 
+**Como ficou (07/12/2026):** a regra `NOINDEX` foi aplicada a todas as rotas da lista. Conferido com `curl` que os `headers` dessas regras se mesclam com os de `'/**'`: CSP e `X-Frame-Options` continuam presentes. O `og:image` usa `absoluteUrl(SHARE_IMAGE_PATH)` (`app/utils/siteUrl.ts`) nas 8 páginas que o declaravam. O `<head>` global também traz a URL absoluta e as medidas 1200×630, que conferem com a imagem.
+
 ## T6.1 Domínios: conferência (P0, 0,25 h)
 
 - O apex → `www` já funciona.

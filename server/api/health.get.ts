@@ -9,7 +9,7 @@ const DB_TIMEOUT_MS = 5000
 export default defineEventHandler(async (event) => {
     setResponseHeaders(event, {
         'Cache-Control': 'no-store',
-        'X-Robots-Tag': 'noindex',
+        'X-Robots-Tag': 'noindex, nofollow',
     })
 
     let timer: ReturnType<typeof setTimeout> | undefined

@@ -10,11 +10,11 @@ useSeoMeta({
   ogTitle: 'Galeria de Telas - VTT 98 SE',
   description,
   ogDescription: description,
-  ogImage: '/assets/screenshots/compartilhamento.jpg',
+  ogImage: absoluteUrl(SHARE_IMAGE_PATH),
   twitterCard: 'summary_large_image',
   twitterTitle: 'Galeria de Telas - VTT 98 SE',
   twitterDescription: description,
-  twitterImage: '/assets/screenshots/compartilhamento.jpg',
+  twitterImage: absoluteUrl(SHARE_IMAGE_PATH),
 })
 </script>
 <template>

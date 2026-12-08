@@ -12,11 +12,11 @@ useSeoMeta({
   ogTitle: 'Blog - VTT 98 SE',
   description: 'Acompanhe novidades, notas de atualização e bastidores do desenvolvimento do VTT 98 SE.',
   ogDescription: 'Acompanhe novidades, notas de atualização e bastidores do desenvolvimento do VTT 98 SE.',
-  ogImage: '/assets/screenshots/compartilhamento.jpg',
+  ogImage: absoluteUrl(SHARE_IMAGE_PATH),
   twitterCard: 'summary_large_image',
   twitterTitle: 'Blog - VTT 98 SE',
   twitterDescription: 'Acompanhe novidades, notas de atualização e bastidores do desenvolvimento do VTT 98 SE.',
-  twitterImage: '/assets/screenshots/compartilhamento.jpg',
+  twitterImage: absoluteUrl(SHARE_IMAGE_PATH),
 })
 </script>
 <template>
