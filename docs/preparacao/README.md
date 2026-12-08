@@ -100,6 +100,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 | 07/12/2026 | Sessões qualificadas medidas no heartbeat SSE do mestre | A presença já está no Redis; zero invocação ou comando extra |
 | 07/12/2026 | Backup num repositório privado separado, cifrado com `age` | O repositório do app é público |
 | 07/12/2026 | Sala de demonstração rebaixada para P1 condicional | Cada visitante custa stream SSE + comandos Redis por hora |
+| 07/12/2026 | Banco movido para o Supabase em us-east-1 (T5.7, do backlog) | Fica junto da função (iad1) e do Upstash (us-east-1). Cada consulta custava ~45 ms a mais em us-west-2. O projeto antigo fica pausado até 21/12 |
 
 ## Pendências do celular (T2.6)
 

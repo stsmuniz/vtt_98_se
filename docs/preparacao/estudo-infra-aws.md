@@ -37,7 +37,7 @@
 | Uso não comercial do Hobby × pedido de Pix | Termos do plano | Some (a AWS não tem essa cláusula) |
 | Cotas do Blob (armazenamento, operações, transferência) | Plano Hobby | Troca por S3 + CloudFront, centavos por mês |
 | Supabase Free: 500 MB, sem backup | Plano gratuito | RDS com backup automático, ou Postgres próprio |
-| Latência entre app e banco | O banco está no Supabase em **us-west-2 (Oregon)**; a região das Functions da Vercel não está fixada no código [conferir no painel] | App e banco na mesma região |
+| Latência entre app e banco | **Resolvido em 07/12/2026 (T5.7):** o banco foi para o Supabase em us-east-1, junto das Functions (iad1) e do Upstash (us-east-1). Antes ficava em us-west-2 e custava ~45 ms por consulta | App e banco na mesma região |
 
 **O que não some ao sair da Vercel:**
 - você passa a operar a máquina: atualizações, TLS, backup, monitoramento, firewall;
@@ -112,8 +112,7 @@ A AWS não tem nada parecido depois do primeiro ano.
 - **Tráfego de saída:** ~3–5 GB/mês de mapas e tokens na meta custam ~US$ 0,40–0,80. Mantendo as imagens no Vercel Blob, isso cai para quase zero.
 
 **Região:**
-- O Supabase atual fica em us-west-2 (AWS Oregon), vizinho do us-west1 (GCP Oregon): latência entre app e banco de poucos ms. Do Brasil, porém, são ~170–200 ms.
-- A alternativa é criar um projeto Supabase novo em us-east-1 (dump e restore, ~2 h) e usar a VM em us-east1: ~120–130 ms do Brasil.
+- O Supabase está em us-east-1 desde 07/12/2026 (T5.7), então a VM deve ficar em us-east1 (Carolina do Sul): latência até o banco de poucos ms e ~120–130 ms do Brasil.
 
 **O que resolve:** sai da Vercel, o que resolve a questão do Pix no Hobby. Tira a dependência do Upstash para tempo real, porque com um processo só tudo fica em memória. Permite Socket.IO.
 
@@ -149,7 +148,7 @@ A AWS não tem nada parecido depois do primeiro ano.
 - **Virgínia:** ~42% mais barata no total, principalmente por causa do RDS.
 - O arraste de token a 120 ms ainda é jogável; o Roll20 e o Foundry hospedados nos EUA são usados no Brasil.
 - Recomendação provisória: **us-east-1** enquanto o custo pesar; mudar para São Paulo se os testes com jogadores reclamarem do atraso.
-- Se o banco ficasse no Supabase (Oregon), o app teria de ficar em **us-west-2**; em São Paulo, cada consulta pagaria ~180 ms.
+- Mantendo o banco no Supabase (us-east-1 desde a T5.7), o app fica em us-east-1. Em São Paulo, cada consulta pagaria ~120 ms.
 
 **Para escalar depois (caminho G):** ALB (~US$ 18–22) + Auto Scaling Group com 2 instâncias + ElastiCache Valkey para o *adapter* do Socket.IO. Só com evidência de carga, que não é o caso para 20 mestres.
 

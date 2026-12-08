@@ -140,7 +140,7 @@ Mede o que a seção 2 da visão geral só estima.
   - São **~45 ms a mais por consulta**, em série, em toda requisição que usa o banco.
   - ~~Mudar a função para pdx1~~ (descartado em 07/12/2026). O Upstash fica em **us-east-1**, ao lado da função em iad1. Em pdx1, cada comando Redis (SSE, arraste ao vivo, dados) ficaria ~60 ms mais lento, justo na parte que mais precisa ser rápida.
   - O caminho certo é o inverso: **levar o banco para us-east-1**. Função, Redis e banco ficariam juntos, e também mais perto do Brasil.
-  - Fica como tarefa no backlog (T5.7), com a restauração da T5.3 já testada.
+  - Fica como tarefa no backlog (T5.7), com a restauração da T5.3 já testada. **Feita em 07/12/2026:** o banco agora está em us-east-1, e o `/api/health` responde tão rápido quanto uma rota sem banco.
 
 **Decisão:** se a projeção passar de **70%** de qualquer limite, puxar a T4.8 para a FT3. Se passar de 100% mesmo com a T4.8, levar ao Plano de Ação a decisão entre pay-as-you-go no Upstash e mudança de arquitetura.
 

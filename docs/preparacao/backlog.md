@@ -105,7 +105,23 @@ Escolha pelos dados do Funil e das entrevistas da Fase 1 do Plano de Ação; nad
 
 **Pronto quando:** o jogador A move o token atribuído a ele, o jogador B não consegue mover esse token (testado direto na API), o mestre vê o movimento ao vivo, e o movimento sobrevive a salvar e reabrir a sala.
 
-## T5.7 Banco na mesma região da função e do Redis (P1, 2–3 h)
+## T5.7 Banco na mesma região da função e do Redis (P1, 2–3 h) — ✅ feita em 07/12/2026
+
+**Resultado:**
+- O projeto novo fica em us-east-1, com PostgreSQL 17.12 e pooler `aws-2-us-east-1`.
+- A cópia trouxe as 16 tabelas com as contagens iguais. O RLS veio ativo nas 15 do `public`, e as migrações e sequências vieram iguais.
+- As 3 variáveis foram trocadas na Vercel, em Production, Preview e Development, seguidas de redeploy.
+- No `/api/health`, a mediana de 15 amostras ficou em 0,183 s, contra 0,185 s de uma rota sem banco. Antes, ele custava ~45 ms a mais.
+- Os secrets do `vtt98se-ops` foram atualizados, e o backup já rodou no projeto novo.
+- O projeto antigo (us-west-2) fica pausado como reserva até 21/12/2026. No `.env`, as variáveis antigas ficaram como `OLD_SUPABASE_*`.
+
+**Lições para restaurar num projeto Supabase** (o script ficou no scratchpad; a receita está aqui):
+- O schema `public` já existe em projeto novo. Tire a criação dele da lista: `pg_restore -l banco.dump | grep -vE ' SCHEMA - public | COMMENT - SCHEMA public ' > lista` e depois `pg_restore -L lista --no-owner --no-privileges --exit-on-error`.
+- Um `pg_restore` interrompido pode deixar o schema `drizzle` vazio para trás. Rode `drop schema if exists drizzle`, **sem** cascade, antes de tentar de novo.
+- O `SUPABASE_POOLER_HOST` vem da opção **Session pooler** do modal *Connect*, e não do host direto `db.<ref>.supabase.co`. O host direto só responde em IPv6.
+- O CA, Supabase Root 2021 CA, é o mesmo entre projetos.
+
+**Plano original:**
 
 **Motivo (medido em 07/12/2026, ver a T4.0 na FT1):**
 - A função da Vercel roda em iad1 e o Upstash fica em us-east-1, mas o Supabase está em us-west-2.
