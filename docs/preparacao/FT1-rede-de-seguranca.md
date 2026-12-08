@@ -17,7 +17,7 @@ O repositório `stsmuniz/vtt_98_se` é **público**, então qualquer segredo que
 - Já conferido em 07/12/2026: o `.env` nunca foi commitado (`git log --all -- .env` vazio), e `.env*` e `*.sqlite` estão no `.gitignore`.
 - Rodar `gitleaks detect --log-opts="--all"` (ou `trufflehog git file://.`) sobre o histórico inteiro.
 - No GitHub, em Settings > Code security, ativar **Secret scanning** e **Push protection** (gratuitos para repositório público).
-- Conferir que arquivos enviados por usuários nunca vão para o git. Feito em 07/12: as pastas de imagens de teste (`public/tokens`, `public/scenarios`, `public/maps`) saíram do repositório e as linhas do banco que apontavam para elas foram apagadas. Os arquivos continuam no **histórico** do git; reescrever o histórico é uma decisão à parte.
+- Conferir que arquivos enviados por usuários nunca vão para o git. Feito em 07/12: as pastas de imagens de teste (`public/tokens`, `public/scenarios`, `public/maps`) saíram do repositório e as linhas do banco que apontavam para elas foram apagadas. No mesmo dia o histórico foi reescrito com `git filter-repo`, sem essas pastas e sem `public/images/yoda.jpg`, e a `main` foi enviada com push forçado. Há um backup espelhado do repositório antigo fora do git. A reescrita mostrou o caminho caso a varredura abaixo encontre um segredo.
 - Se algo aparecer: **primeiro troque a credencial** (Supabase, Upstash, Blob, SendPulse, OAuth), depois limpe o histórico.
 
 **Pronto quando:** a varredura terminar sem achados (ou com todos os achados resolvidos) e o push protection estiver ativo.
