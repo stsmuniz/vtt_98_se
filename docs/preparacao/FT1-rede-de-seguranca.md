@@ -41,7 +41,8 @@ O repositório `stsmuniz/vtt_98_se` é **público**, então qualquer segredo que
 
 ## T5.2 Monitor de disponibilidade (P0, 0,5 h)
 
-- Conta gratuita no UptimeRobot ou no Better Stack [verificar os limites do plano gratuito], com intervalo de 5 minutos.
+- Conta gratuita no **UptimeRobot**, com intervalo de 5 minutos. Plano Free (12/2026): 50 monitores, checagem a cada 5 min, monitor de palavra-chave incluído; uso comercial voltou a ser permitido nos termos de 26/05/2026. O Better Stack Free tem 10 monitores a cada 3 min, mas não ficou claro se o monitor de palavra-chave entra no plano grátis.
+- Custo na Vercel: 2 monitores × 288 checagens/dia ≈ 17 mil invocações/mês, irrelevante para a cota do Hobby.
 - Monitores:
   - `https://www.vtt98se.com.br/api/health` com palavra-chave `"ok":true`;
   - `https://www.vtt98se.com.br/`.
@@ -69,6 +70,24 @@ O repositório `stsmuniz/vtt_98_se` é **público**, então qualquer segredo que
 6. Fica de fora, como risco aceito e documentado: as imagens do Blob e o estado do Redis (efêmero). A Política (T7.1) informa a retenção dos backups (90 dias).
 
 **Pronto quando:** um dump gerado pela Action for decifrado e restaurado localmente, com as contagens batendo. Repetir o teste uma vez por mês (ritual do Plano).
+
+**Como ficou (07/12/2026):**
+- O repositório privado é o `stsmuniz/vtt98se-ops`.
+  - **Secrets:** `SUPABASE_POOLER_HOST`, `SUPABASE_PROJECT_REF`, `SUPABASE_PASSWORD` e `SUPABASE_CA_CERT`.
+  - **Variável:** `AGE_RECIPIENT`.
+  - **Workflow:** `.github/workflows/backup.yml`.
+  - O README do repositório tem o passo a passo da restauração.
+- **Versões:** o Supabase roda o PostgreSQL 17.6, então o workflow instala o `postgresql-client-17` do PGDG.
+- **A chave do `age` é pós-quântica** (`age1pq1…`), e isso exige `age` 1.3 ou mais novo. O apt do Ubuntu é mais antigo, então o workflow baixa o `age` v1.4.0 da página de releases e confere o SHA-256. Na máquina, instale com `winget install FiloSottile.age`.
+- **O dump nunca fica sem cifra no runner:** sai do `pg_dump`, passa direto pelo `age` e vira artefato com `upload-artifact@v7`.
+- **Restaurar num container descartável `postgres:17`** (`docker run --rm -d -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=postgres postgres:17`) e rodar o `pg_restore` de dentro dele. Não restaurar no container de desenvolvimento, que é `postgres:16`: o dump do 17 não restaura direito no 16.
+- **Teste de 07/12/2026:**
+  - dump de 64 KB, gerado em ~1 min;
+  - `pg_restore` sem avisos;
+  - as 16 tabelas (`public` + `drizzle`) com as mesmas contagens da produção;
+  - RLS ativo nas 15 tabelas do `public`.
+- **`age -d` acusando "unknown identity type"** quer dizer que o arquivo passado não é a chave privada. A chave privada começa com `# created` e tem uma linha `AGE-SECRET-KEY-…`. A linha `Public key: …` que aparece na tela é só a chave pública.
+- **Depois do teste,** apague o `banco.dump` decifrado. Ele tem e-mails e hashes de senha.
 
 ## T3.2 `noindex` nas áreas privadas + `og:image` absoluto (P0, 0,5 h)
 

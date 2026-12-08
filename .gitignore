@@ -39,3 +39,9 @@ logs
 
 .vercel
 .env*
+
+# Operação (T5.3): CA do Supabase, chave do age e dumps do banco nunca vão para o repositório público
+supabase-ca.crt
+*.key
+*.dump
+*.dump.age
