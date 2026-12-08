@@ -325,11 +325,40 @@ A coleta começa quando a FT2 entra no ar, então a política precisa descrevê-
 
 **Pronto quando:** a v1.4 estiver no ar no mesmo deploy em que os eventos começam a ser gravados.
 
+**Como ficou (08/12/2026, testado no local):**
+- **Decisão sobre cookies:** fica com a opção A, legítimo interesse com aviso e recusa, sem banner de consentimento prévio. O motivo é que o consentimento prévio perderia a atribuição da T1.4 de quem ignora o aviso. O teste de balanceamento está em `docs/preparacao/lia-medicao.md`. Antes do lançamento, convém uma revisão jurídica junto com o guia de cookies da ANPD.
+- **Código:**
+  - `app/utils/measurement.ts` guarda a escolha em `vtt98_medicao` (`on`/`off`). O Global Privacy Control vale como recusa.
+  - Com a recusa, `track()` não grava nem envia nada, e o plugin de primeiro toque não grava cookie. `vtt98_anon` e `vtt98_ft` são apagados na hora.
+- **Aviso:** `MeasurementNotice` (em `app.vue`) é uma janelinha Win98 no canto inferior direito, que aparece na primeira visita em qualquer página e não bloqueia nada.
+  - Botões "Não permitir medição" e OK. O × também mantém a medição ligada.
+  - Para mudar depois, há `WebsiteMeasurementPreference` em `/privacidade#medicao`.
+- **Política v1.4:**
+  - resumo;
+  - §3.2: eventos, identificador, origem e sessões;
+  - §3.3: visitantes contados só pelo tipo de aparelho;
+  - §4: nova finalidade;
+  - §5;
+  - §6: sai a Grafana, que não existe no código, e entra o GitHub (backups cifrados); o monitor aparece como serviço que não recebe dados pessoais;
+  - §9: backups;
+  - §10: prazos de 180, 90 e 30 dias;
+  - §11;
+  - §13: tabela de cookies e de armazenamento, mais o controle.
+  - As seções 3.1, 6 (o parágrafo do login social) e 11 (`#exclusao-de-dados`) ficaram como estavam.
+- **Retenção:** a política promete 180 dias também para `room_sessions`. O job diário da FT7 foi ajustado para apagar essa tabela.
+- **Limite conhecido:** a recusa vale para o navegador. Para os eventos que o servidor grava ligados à conta, a oposição é por e-mail, como a política diz. Se os pedidos aparecerem, dá para criar uma preferência na conta.
+- **Teste no Chrome:**
+  - aviso na primeira visita, na política e no login;
+  - a recusa apaga `vtt98_anon` e `vtt98_ft`;
+  - a visita com `utm_source` depois da recusa não grava cookie;
+  - `track()` com a recusa faz 0 envios, e depois de religar faz 1;
+  - a caixa na política religa a medição.
+
 ---
 
 ## Ao concluir a FT2
 
-- [ ] Migração aplicada no Supabase **antes** do deploy.
+- [x] Migração aplicada no Supabase **antes** do deploy.
 - [ ] Marcar as tarefas no README.
-- [ ] Manual: capítulo 16 (Funil).
-- [ ] `CLAUDE.md`: acrescentar um parágrafo curto sobre a medição (`trackServer`, `track`, `/api/e`, `lib/analyticsEvents.ts`, regra de não gravar dados pessoais em `props`).
+- [x] Manual: capítulo 16 (Funil).
+- [x] `CLAUDE.md`: acrescentar um parágrafo curto sobre a medição (`trackServer`, `track`, `/api/e`, `lib/analyticsEvents.ts`, regra de não gravar dados pessoais em `props`).

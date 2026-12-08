@@ -17,6 +17,8 @@
   <!-- Globais: aviso "Aguarde" (useLoadingWindow) e caixas de mensagem (useDialog) -->
   <DesktopBusyOverlay />
   <DesktopDialogHost />
+  <!-- Aviso de medição na primeira visita (FT2/T7.1) -->
+  <MeasurementNotice />
 </template>
 <style lang="css">
 body {

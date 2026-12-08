@@ -61,6 +61,19 @@ Redis is treated as an enhancement, not a dependency of saving: live-snapshot re
 
 `.env` needs `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (same names `Redis.fromEnv()` expects), also set in the Vercel project's environment variables (Production, Preview, and Development).
 
+### Usage measurement (FT2)
+
+Product events go to `analytics_events`. Their catalog lives in `lib/analyticsEvents.ts`, with closed per-type prop lists; the server drops any prop outside the list.
+
+- **Server side:** `trackServer(event, type, { userId, roomId, props })` in `server/utils/analytics.ts`. It is fire-and-forget, never throws, and keeps itself alive on Vercel through `keepAliveUntil`, which wraps `waitUntil`.
+- **Client side:** `track(type, props, { room })` in `app/utils/track.ts` batches events to `POST /api/e`. That endpoint answers 204, is rate-limited and takes the user from the session.
+- **Other measurement data:**
+  - `user_acquisition` holds the first touch. The client sets the `vtt98_ft` cookie (`app/plugins/first-touch.client.ts`) and the better-auth `user.create.after` hook reads it.
+  - `room_sessions` holds qualified sessions, fed by the owner's SSE heartbeat (`server/utils/roomSessions.ts`).
+  - The admin applet Funil reads all of this.
+- **Props rule:** props carry only categories and numbers. Never put names, room names, typed text, dice results, e-mails or IPs in them. A new event type needs an entry in the catalog and a line in the privacy policy (§3.2).
+- **Opt-out:** measurement uses legitimate interest with opt-out (`docs/preparacao/lia-medicao.md`). `app/utils/measurement.ts` stores the choice in localStorage `vtt98_medicao`; Global Privacy Control also counts as refusal. `MeasurementNotice` in `app.vue` asks on the first visit, and `WebsiteMeasurementPreference` on `/privacidade#medicao` changes it later. When refused, `track()` and the first-touch plugin do nothing, and `vtt98_anon`/`vtt98_ft` are deleted. Any new client-side measurement must check `measurementAllowed()`.
+
 ## Architecture
 
 ### Nuxt layout

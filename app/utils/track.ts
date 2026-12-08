@@ -3,12 +3,14 @@ import {
     type ClientEventType,
     type EventProps,
 } from '~~/lib/analyticsEvents'
+import { measurementAllowed } from './measurement'
 
 // Medição de uso do lado do navegador (catálogo em lib/analyticsEvents.ts). Os eventos ficam
 // numa fila em memória e vão em lote para `/api/e` a cada 2 s ou quando a aba é escondida.
 // O servidor descobre o usuário pela sessão: daqui nunca sai `userId`, nome ou e-mail.
 // Bloqueadores de anúncio podem barrar estes envios; os eventos importantes do funil são
 // gravados pelo servidor (`trackServer`).
+// Se o visitante recusou a medição (app/utils/measurement.ts), nada é gravado nem enviado.
 
 const ANON_KEY = 'vtt98_anon'
 const FLUSH_DELAY_MS = 2000
@@ -42,6 +44,7 @@ export function getAnonId(): string {
 }
 
 function send(events: QueuedEvent[]) {
+    if (!measurementAllowed()) return
     const body = JSON.stringify({ anon: getAnonId(), events })
     try {
         const blob = new Blob([body], { type: 'application/json' })
@@ -83,6 +86,7 @@ function listenOnce() {
 export function track(type: ClientEventType, props?: EventProps, options: { room?: string } = {}) {
     if (!import.meta.client) return
     try {
+        if (!measurementAllowed()) return
         listenOnce()
         queue.push({ type, ...(options.room ? { room: options.room } : {}), ...(props ? { props } : {}) })
         if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE)

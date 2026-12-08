@@ -38,7 +38,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 - [ ] T1.4 Primeiro toque (UTM) — 08/12/2026: cookie `vtt98_ft` (`app/plugins/first-touch.client.ts`, `lib/firstTouch.ts`) + `databaseHooks.user.create.after` (`server/utils/acquisition.ts`). Local: cadastro por e-mail com UTM pelo navegador grava `user_acquisition` e `signup_completed`; sem cookie ou com cookie corrompido o cadastro segue; segunda visita não sobrescreve. Falta conferir em produção, inclusive com o login do Google
 - [ ] T1.5 Sessões qualificadas — 08/12/2026: `server/utils/roomSessions.ts` + heartbeat do dono em `events.get.ts`. Local (quórum de 2 min, ~3,5 min de teste): mestre + convidado com 2 abas do mestre contou 4 min (sem dobrar), qualificou uma vez e gerou 1 `session_qualified`; mestre sozinho ficou com 0 min; uma sessão por sala. Falta a conferência de 31 min em produção
 - [ ] T1.6 Applet Funil — 08/12/2026: `/api/v1/admin/funnel` + `AdminFunnelApp.vue` (Administração > Funil), manual cap. 16. Local: com dados semeados, todos os números bateram com o esperado, com e sem contas internas; 403 para não-admin; CSV gerado certo. Falta você conferir em produção e abrir o CSV numa planilha
-- [ ] T7.1 Política v1.4 (no mesmo deploy)
+- [ ] T7.1 Política v1.4 (no mesmo deploy) — 08/12/2026: política v1.4 + aviso de medição com recusa (opção A, legítimo interesse; LIA em `lia-medicao.md`). Testado no local. Falta: publicar junto com a FT2 e acertar a data de vigência para o dia do deploy, se mudar
 
 ### FT3 — Proteções de custo
 - [ ] T4.6a Apagar arquivo ao excluir/substituir

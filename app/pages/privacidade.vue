@@ -35,7 +35,7 @@ const toc = [
 </script>
 
 <template>
-  <WebsiteLegalDocument title="Política de Privacidade" version="1.3" effective-date="4 de dezembro de 2026" :toc="toc">
+  <WebsiteLegalDocument title="Política de Privacidade" version="1.4" effective-date="8 de dezembro de 2026" :toc="toc">
     <section id="resumo">
       <h2>1. Resumo</h2>
       <div class="legal-summary">
@@ -44,6 +44,7 @@ const toc = [
           <li><strong>Não vendemos, não alugamos e não cedemos seus dados</strong> a ninguém.</li>
           <li><strong>Não usamos seus dados para marketing</strong> de nenhuma forma: não há anúncios, newsletters promocionais nem criação de perfis.</li>
           <li>Coletamos apenas o necessário para o VTT 98 SE funcionar: nome, e-mail, senha (guardada de forma irreversível) e o conteúdo que você cria. Se preferir entrar com Google, Discord, Facebook ou X, recebemos desse serviço só o seu nome, o seu e-mail e a sua foto de perfil — e nunca publicamos nada em seu nome.</li>
+          <li>Medimos o uso do VTT 98 SE (por exemplo, quantas salas recebem jogadores) para saber o que melhorar. Essa medição é nossa, não envolve publicidade e você pode desligá-la a qualquer momento (seção 13).</li>
           <li>Os dados ficam em servidores protegidos, com conexão criptografada e acesso restrito.</li>
           <li>Tratamos seus dados de acordo com a <strong>Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018)</strong>.</li>
           <li>Você pode consultar, corrigir ou excluir seus dados a qualquer momento — inclusive apagando a conta pelo próprio sistema.</li>
@@ -87,12 +88,36 @@ const toc = [
         <li><strong>Sessão de acesso:</strong> quando você entra no sistema, registramos um identificador de sessão, o endereço IP e a identificação do navegador (<em>user agent</em>) usados naquela sessão, para manter você conectado e proteger sua conta contra uso indevido.</li>
         <li><strong>Diagnóstico técnico:</strong> registros de erros e de desempenho do aplicativo (por exemplo, a página em que ocorreu um erro, tipo de navegador e sistema operacional e tempo de carregamento), usados exclusivamente para encontrar e corrigir falhas.</li>
         <li><strong>Estatísticas de acesso:</strong> contagem agregada de visitas às páginas, sem cookies e sem identificar quem você é.</li>
+        <li>
+          <strong>Medição de uso do produto:</strong> registramos que certas ações aconteceram, com data e hora, por exemplo:
+          conta criada, entrada no sistema, sala criada, link de convite copiado, jogador entrou numa sala, dados rolados,
+          imagem enviada, cena trocada, sala salva ou fechada, manual aberto. Cada registro guarda só categorias e números
+          (como o tipo de rolagem, o tamanho de uma imagem ou se o aparelho é celular ou computador), ligados à sua conta
+          quando você está conectado e à sala em que aconteceram. <strong>Nunca guardamos</strong> nesses registros o
+          conteúdo que você cria, nomes de salas ou de personagens, mensagens, resultados de dados, nem seu IP.
+        </li>
+        <li>
+          <strong>Identificador do navegador:</strong> um código aleatório (<code>vtt98_anon</code>) guardado no
+          armazenamento local do navegador, que permite contar visitantes sem conta sem saber quem são. Ele não contém
+          nenhum dado seu.
+        </li>
+        <li>
+          <strong>Origem da visita:</strong> se você chegou por um link de divulgação (com parâmetros de campanha, como
+          <code>utm_source</code> ou <code>ref</code>) ou vindo de outro site, guardamos por 30 dias, num cookie
+          (<code>vtt98_ft</code>), qual foi essa origem, a página de chegada e a data. Se você criar uma conta nesse
+          período, a origem fica registrada junto com a forma de cadastro (e-mail ou login com outro serviço).
+        </li>
+        <li>
+          <strong>Sessões de jogo:</strong> enquanto o mestre está numa sala, contamos quantas pessoas estão conectadas e
+          por quanto tempo, sem nomes, para saber quantas partidas de verdade acontecem.
+        </li>
       </ul>
       <h3>3.3. Visitantes de salas</h3>
       <p>
         Jogadores convidados para uma sala não precisam de conta. Para salas protegidas por senha, geramos um código de acesso
         temporário. O estado da partida em tempo real (posição dos tokens ainda não salva) fica guardado temporariamente por no
-        máximo 6 horas.
+        máximo 6 horas. A entrada de cada visitante numa sala é contada na medição de uso (item 3.2), apenas com o tipo
+        de aparelho (celular ou computador), sem o nome usado na sala.
       </p>
       <h3>3.4. Denúncias</h3>
       <p>
@@ -144,6 +169,11 @@ const toc = [
               <td>Legítimo interesse (inciso IX)</td>
             </tr>
             <tr>
+              <td>Entender como o VTT 98 SE é usado e de onde vêm os novos usuários, para decidir o que melhorar (sempre em contagens agregadas, nunca para avaliar uma pessoa)</td>
+              <td>Medição de uso do produto, identificador do navegador, origem da visita, sessões de jogo</td>
+              <td>Legítimo interesse (inciso IX e art. 10), com opção de desligar a qualquer momento (seção 13)</td>
+            </tr>
+            <tr>
               <td>Atender seus pedidos, apurar denúncias e cumprir ordens judiciais ou requisições de autoridades</td>
               <td>Os dados necessários a cada caso</td>
               <td>Cumprimento de obrigação legal (inciso II) e exercício regular de direitos (inciso VI)</td>
@@ -163,7 +193,7 @@ const toc = [
         <li>Vender, alugar, trocar ou ceder seus dados pessoais a terceiros.</li>
         <li>Usar seus dados para marketing, publicidade direcionada ou envio de propaganda.</li>
         <li>Exibir anúncios no VTT 98 SE.</li>
-        <li>Criar perfis comportamentais ou tomar decisões automatizadas a seu respeito.</li>
+        <li>Criar perfis comportamentais ou tomar decisões automatizadas a seu respeito: a medição de uso serve só para contagens agregadas.</li>
         <li>Usar suas imagens ou conteúdos para treinar sistemas de inteligência artificial.</li>
       </ul>
     </section>
@@ -191,7 +221,7 @@ const toc = [
             </tr>
             <tr>
               <td>Supabase Inc.</td>
-              <td>Banco de dados (contas, conteúdo do jogo, preferências)</td>
+              <td>Banco de dados (contas, conteúdo do jogo, preferências, medição de uso)</td>
               <td>Estados Unidos</td>
             </tr>
             <tr>
@@ -200,13 +230,17 @@ const toc = [
               <td>Estados Unidos</td>
             </tr>
             <tr>
-              <td>Grafana Labs</td>
-              <td>Registro de erros e desempenho (diagnóstico técnico)</td>
-              <td>Brasil (São Paulo)</td>
+              <td>GitHub Inc.</td>
+              <td>Armazenamento das cópias de segurança do banco de dados, cifradas antes do envio (o GitHub não consegue lê-las)</td>
+              <td>Estados Unidos</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p>
+        Também usamos um serviço de monitoramento que apenas acessa páginas públicas do VTT 98 SE a cada poucos minutos
+        para avisar se o site sair do ar. Ele não recebe dados pessoais.
+      </p>
       <p>
         Se você escolher entrar com <strong>Google, Discord, Facebook ou X</strong>, esse serviço fica sabendo, no momento do
         login, que você usa o VTT 98 SE, e trata os seus dados segundo a política de privacidade dele. Esses serviços não são
@@ -247,6 +281,7 @@ const toc = [
         <li>Senhas de conta e de sala são armazenadas apenas como <em>hash</em> criptográfico.</li>
         <li>O banco de dados tem acesso restrito, com bloqueio de acesso externo por regras de segurança em nível de linha (<em>Row Level Security</em>), e cada conteúdo só pode ser lido ou alterado pela conta dona dele — com a única exceção da moderação feita pela nossa equipe (item 3.5), sempre registrada.</li>
         <li>Os servidores são operados por provedores de infraestrutura com certificações e práticas reconhecidas de segurança.</li>
+        <li>O banco de dados tem cópias de segurança semanais, cifradas antes de sair do servidor.</li>
         <li>Coletamos o mínimo de dados necessário e eliminamos o que não é mais preciso.</li>
       </ul>
       <p>
@@ -263,8 +298,11 @@ const toc = [
         <li><strong>Sessões de acesso:</strong> até a sessão expirar ou você sair do sistema.</li>
         <li><strong>Estado temporário das salas:</strong> no máximo 6 horas.</li>
         <li><strong>Denúncias e registro de moderação:</strong> pelo tempo necessário para apurar cada caso e demonstrar as medidas tomadas.</li>
-        <li><strong>Diagnóstico técnico:</strong> pelo período limitado de retenção do prestador, apenas o necessário para investigar falhas.</li>
-        <li><strong>Cópias de segurança</strong> mantidas pelos provedores de infraestrutura podem conter dados excluídos por um curto período, até serem sobrescritas automaticamente.</li>
+        <li><strong>Diagnóstico técnico:</strong> até 90 dias, apenas o necessário para investigar falhas.</li>
+        <li><strong>Medição de uso e sessões de jogo:</strong> 180 dias. Ao excluir a conta, os registros que restarem deixam de estar ligados a ela.</li>
+        <li><strong>Origem da visita:</strong> o cookie dura 30 dias; a origem registrada no cadastro fica enquanto a conta existir.</li>
+        <li><strong>Identificador do navegador:</strong> até você limpar os dados do navegador ou desligar a medição.</li>
+        <li><strong>Cópias de segurança:</strong> as nossas, semanais e cifradas, são guardadas por 90 dias e depois apagadas; as dos provedores de infraestrutura podem conter dados excluídos por um curto período, até serem sobrescritas automaticamente.</li>
       </ul>
       <p>
         Poderemos conservar dados por mais tempo apenas quando a lei exigir ou para preservar provas em casos de denúncia de
@@ -281,7 +319,7 @@ const toc = [
         <li>pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desacordo com a lei;</li>
         <li>pedir a portabilidade dos seus dados;</li>
         <li>pedir a eliminação dos seus dados e informações sobre com quem eles são compartilhados;</li>
-        <li>opor-se a tratamentos baseados em legítimo interesse, quando cabível;</li>
+        <li>opor-se a tratamentos baseados em legítimo interesse, quando cabível (a medição de uso pode ser desligada na hora, na seção 13);</li>
         <li>apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</li>
       </ul>
       <p>
@@ -331,11 +369,64 @@ const toc = [
     <section id="cookies">
       <h2>13. Cookies e armazenamento local</h2>
       <p>
-        Usamos apenas um <strong>cookie essencial de sessão</strong>, que mantém você conectado depois de entrar no sistema. Sem ele, o
-        login não funciona. Durante o login com outro serviço (Google, Discord, Facebook ou X) usamos ainda um cookie
-        temporário, que dura poucos minutos e protege o processo contra fraudes. Também podemos guardar preferências da interface no armazenamento local do seu navegador, para que a
-        tela abra do jeito que você deixou. Não usamos cookies de publicidade nem de rastreamento de terceiros, e as estatísticas de
-        acesso são coletadas sem cookies.
+        Não usamos cookies de publicidade nem de rastreamento de terceiros, e as estatísticas de acesso da hospedagem são
+        coletadas sem cookies. O que guardamos no seu navegador:
+      </p>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Para quê e por quanto tempo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sessão de login</td>
+              <td>Cookie essencial</td>
+              <td>Manter você conectado depois de entrar. Sem ele, o login não funciona. Duração: até você sair ou a sessão expirar.</td>
+            </tr>
+            <tr>
+              <td>Login com outro serviço</td>
+              <td>Cookie essencial</td>
+              <td>Proteger contra fraudes o login com Google, Discord, Facebook ou X. Duração: poucos minutos.</td>
+            </tr>
+            <tr>
+              <td>Preferências e salas</td>
+              <td>Armazenamento local</td>
+              <td>Abrir a tela do jeito que você deixou, lembrar avisos já vistos e o seu nome de jogador numa sala. Duração: até você limpar os dados do navegador.</td>
+            </tr>
+            <tr>
+              <td><code>vtt98_medicao</code></td>
+              <td>Armazenamento local</td>
+              <td>Lembrar a sua escolha sobre a medição de uso. Duração: até você limpar os dados do navegador.</td>
+            </tr>
+            <tr>
+              <td><code>vtt98_anon</code></td>
+              <td>Armazenamento local (medição)</td>
+              <td>Identificador aleatório do navegador, para contar visitantes sem conta (item 3.2). Duração: até você limpar os dados do navegador ou desligar a medição.</td>
+            </tr>
+            <tr>
+              <td><code>vtt98_ft</code></td>
+              <td>Cookie (medição)</td>
+              <td>Origem da primeira visita: campanha, site de origem e página de chegada (item 3.2). Duração: 30 dias.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="medicao">Desligar a medição de uso</h3>
+      <p>
+        A medição de uso se apoia no nosso legítimo interesse em melhorar o serviço, por isso começa ligada e é avisada na
+        primeira visita. Você pode desligá-la a qualquer momento aqui: o identificador e o cookie de origem são apagados
+        na hora e o navegador deixa de enviar eventos de uso. Se o seu navegador enviar o sinal
+        <em>Global Privacy Control</em>, a medição já fica desligada.
+      </p>
+      <WebsiteMeasurementPreference />
+      <p>
+        A escolha vale para este navegador. Algumas contagens são feitas pelo próprio servidor quando você usa o sistema
+        (por exemplo, a criação de uma sala) e ficam ligadas à sua conta; para se opor também a elas, escreva para
+        <a href="mailto:privacidade@vtt98se.com.br">privacidade@vtt98se.com.br</a>.
       </p>
     </section>
 

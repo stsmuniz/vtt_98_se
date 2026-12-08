@@ -83,7 +83,7 @@ O Upstash tem API de gerenciamento [verificar], mas fica fora do escopo por enqu
 - exige `Authorization: Bearer ${CRON_SECRET}` (o agendador da Vercel envia esse cabeçalho [verificar para Schedules/Cron]);
 - é agendado 1 vez por dia (limite do Hobby), a configurar seguindo a skill `vercel-schedules` na hora de implementar.
 - **Tarefas:**
-  1. retenção: apagar `analytics_events` com mais de 180 dias e `app_errors` com mais de 90;
+  1. retenção: apagar `analytics_events` e `room_sessions` (pelo `last_tick_at`) com mais de 180 dias e `app_errors` com mais de 90 (prazos prometidos na Política v1.4, seção 10);
   2. alerta: se alguma métrica do applet passar de **70%**, mandar e-mail aos admins pelo `adminMail` (`server/utils/mailer.ts`), no máximo 1 por dia, com a chave de controle no Redis;
   3. no dia 1 de cada mês: a varredura de órfãos (T4.6b, backlog), quando existir.
 - Fora de produção, os e-mails vão para o Mailtrap (`MAILTRAP_*`). Confira isso antes de rodar o job localmente.
