@@ -44,7 +44,7 @@ const FILTERS = [
   { value: 'report.update', label: 'Denúncias' },
   { value: 'mail.send', label: 'E-mails' },
   { value: 'announcement.', label: 'Avisos' },
-  { value: 'flags.update', label: 'Chaves do sistema' },
+  { value: 'flags.update', label: 'Configuração do Sistema (chaves)' },
 ]
 
 const win = useWindow()

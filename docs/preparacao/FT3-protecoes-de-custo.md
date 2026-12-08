@@ -103,7 +103,7 @@
 
 **Painel:**
 - `server/api/v1/admin/flags.get.ts` e `flags.put.ts`, com `requireAdmin` e, no PUT, `logAdminAction('flags.update', ...)`;
-- applet "Chaves do sistema" em `app/desktop/adminTools.ts`, com caixas de seleção e o lembrete "efeito em até 30 s";
+- applet "Chaves do sistema" em `app/desktop/adminTools.ts`, com caixas de seleção e o lembrete "efeito em até 30 s" (desde 08/12/2026: janela "Configuração do Sistema", estilo msconfig, com abas Geral/Inicializar/Serviços — `AdminSystemConfigApp.vue`);
 - atualizar o capítulo 16 do manual.
 
 **Pronto quando:**
@@ -125,7 +125,7 @@
 - **Cliente:** a sala agora espera cada vez mais entre as reconexões quando a stream é recusada (2 s, dobrando até 60 s, e zera quando conecta). Antes eram 2 s fixos, o que martelaria o servidor com `liveStreams` desligada.
 - **Painel:**
   - `GET` e `PUT /api/v1/admin/flags`; o PUT exige `requireAdmin` e registra `flags.update` na auditoria com o que mudou;
-  - applet "Chaves do sistema" (ícone `settings`), com confirmação a cada mudança e aviso quando a variável do ambiente prevalece;
+  - applet "Chaves do sistema" (ícone `settings`), com confirmação a cada mudança e aviso quando a variável do ambiente prevalece — substituído pela janela "Configuração do Sistema" (ícone `computer`), que confirma ao desligar algo e mostra a variável do ambiente na coluna Origem;
   - capítulo 16 do manual atualizado.
 - **Teste local** (o Redis é o mesmo da produção, mas a produção ainda não lia o hash `flags`; o teste deixou tudo ligado):
   - cada chave recusa ou ignora quando desligada e volta ao normal quando religada;
@@ -151,4 +151,4 @@ Só entra aqui se a projeção da T4.0 passar de 70% da cota do Upstash; senão,
 ## Ao concluir a FT3
 
 - [ ] Marcar as tarefas no README.
-- [ ] Manual: capítulo 16 (Chaves do sistema). Se o texto citar formatos aceitos, atualizar os capítulos 04 (tokens) e 05 (cenários): "o mapa é guardado em WebP, até 4096 px".
+- [ ] Manual: capítulo 16 (Configuração do Sistema, antes Chaves do sistema). Se o texto citar formatos aceitos, atualizar os capítulos 04 (tokens) e 05 (cenários): "o mapa é guardado em WebP, até 4096 px".

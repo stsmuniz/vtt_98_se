@@ -81,7 +81,7 @@ Product events go to `analytics_events`. Their catalog lives in `lib/analyticsEv
 - **Storage:** they live in the Redis hash `flags` (`off` disables, absent means on), cached 30 s per instance.
 - **Environment override:** `FLAG_<KEY>=off` (e.g. `FLAG_ROOM_CREATION`) wins over Redis. It is the escape hatch when Upstash itself is the problem, and it needs a redeploy.
 - **Redis failure:** if Redis fails, everything stays on.
-- **Admin UI:** the applet Administração > Chaves do sistema, through `/api/v1/admin/flags`, which writes `flags.update` to the audit log.
+- **Admin UI:** the window Administração > Configuração do Sistema (`AdminSystemConfigApp.vue`, msconfig-style; replaced the "Chaves do sistema" applet). Tab Geral: boot mode Normal (all on) / Diagnóstico (`uploads`, `signups`, `analytics` off; never `liveStreams`) / Seletiva (shown by itself when the switches match neither). Tab Inicializar: one checkbox per switch, with origin (Redis or `FLAG_<KEY>`, greyed) and "Desde" (last `flags.update` in the audit log). Both tabs edit a draft applied by OK/Aplicar through `/api/v1/admin/flags` (PUT takes an optional `mode` for the log), which writes `flags.update` to the audit log. Tab Serviços: `/api/v1/admin/services` probes Postgres, Redis, Blob (`list`, one advanced op per check, so only when the tab opens) and e-mail (SendPulse token or Mailtrap, never sends), 5 s cap each.
 - **New endpoints:** an endpoint that is costly or abusable should call `requireFlag(key)` (503 with a friendly message) or `isFlagOn(key)`.
 
 **Image storage.** `storeImage` writes everything as WebP through a profile: `token` (500 px, the smaller of lossy q90 and lossless) or `scenario` (4096 px, q85). Animated GIFs become animated WebP.

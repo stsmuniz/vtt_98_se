@@ -3,7 +3,7 @@ import { redis } from './redis'
 
 // Chaves gerais (kill switch, FT3/T4.4): desligam partes caras ou arriscadas do sistema sem deploy.
 // - Ficam no hash `flags` do Redis (valor "off" = desligada; ausente ou "on" = ligada), mudadas pelo
-//   applet Administração > Chaves do sistema (`/api/v1/admin/flags`).
+//   janela Administração > Configuração do Sistema (`/api/v1/admin/flags`).
 // - Cada instância guarda o hash na memória por 30 s: ≈ 1 comando Redis a cada 30 s por instância.
 // - `FLAG_<CHAVE>=off` no ambiente (ex.: FLAG_UPLOADS, FLAG_ROOM_CREATION) desliga a chave mesmo com
 //   o Redis dizendo "ligada": é o caminho de emergência quando o problema é o próprio Upstash

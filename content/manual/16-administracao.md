@@ -2,7 +2,7 @@
 title: Administração
 order: 16
 icon: computer
-description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas, funil, chaves do sistema e log de auditoria.
+description: Ferramentas para administradores - usuários, moderação, denúncias, e-mail, avisos, estatísticas, funil, configuração do sistema e log de auditoria.
 admin: true
 ---
 
@@ -69,9 +69,17 @@ Embaixo da tabela fica a **Origem dos cadastros** no período: a campanha (utm_s
 
 As contas internas ficam de fora por padrão: os administradores e as contas listadas no servidor. Para incluí-las, marque **Incluir contas internas**. **Exportar CSV** salva a tabela e as origens num arquivo que abre em qualquer planilha.
 
-## Chaves do sistema
+## Configuração do Sistema
 
-Desligam partes do sistema na hora, sem publicar uma versão nova, para conter abuso ou uma cota de serviço perto do fim:
+Liga e desliga partes do sistema na hora, sem publicar uma versão nova, para conter abuso ou uma cota de serviço perto do fim. Tem três abas; as mudanças das abas Geral e Inicializar só valem ao clicar em **Aplicar** ou **OK** (**Cancelar** descarta).
+
+**Geral** escolhe o modo de inicialização:
+
+- **Inicialização normal**: tudo ligado.
+- **Inicialização de diagnóstico**: desliga de uma vez o envio de imagens, os novos cadastros e a medição de uso. As salas ao vivo e a criação de salas continuam, para não derrubar quem está jogando. É o botão de pânico.
+- **Inicialização seletiva**: não se escolhe; fica marcada sozinha quando as chaves da aba Inicializar não batem com nenhum dos dois modos, e mostra quais estão desligadas.
+
+**Inicializar** lista as chaves uma a uma:
 
 - **Envio de imagens**: tokens, cenários e documentos novos são recusados com um aviso.
 - **Novos cadastros**: o cadastro por e-mail e o primeiro login com outro serviço são recusados. Quem já tem conta entra normalmente.
@@ -79,7 +87,11 @@ Desligam partes do sistema na hora, sem publicar uma versão nova, para conter a
 - **Salas ao vivo**: conexões novas às salas são recusadas e as abertas seguem até reconectar. É uma medida de emergência, porque as partidas param.
 - **Medição de uso**: nenhum evento de medição é gravado.
 
-Cada mudança pede confirmação, vale em até 30 segundos e fica no **Log de auditoria**. Se uma chave aparecer como desligada pela variável do servidor (FLAG_...), ela só volta a ligar mudando essa variável e publicando de novo.
+A coluna **Origem** diz de onde vem o estado: Redis (esta janela) ou uma variável do servidor (FLAG_...). Uma chave desligada pela variável aparece cinza: ela vale mais que a janela e só volta a ligar mudando a variável e publicando de novo. A coluna **Desde** mostra quem mudou a chave pela última vez, e quando. **Ligar todas** e **Desligar todas** marcam ou desmarcam todas de uma vez.
+
+Ao desligar algo, a janela pede confirmação. Depois de gravar, as alterações valem em até 30 segundos em todos os servidores, e cada mudança fica no **Log de auditoria**. Se o Redis não responder, nada pode ser gravado: os servidores tratam todas as chaves como ligadas, e o único jeito de desligar é pela variável do servidor.
+
+**Serviços** testa, ao abrir a aba ou em **Testar de novo**, o banco de dados, o Redis, o armazenamento de imagens e o e-mail: estado (em execução, com problema ou desativado), latência, fornecedor e detalhe do erro. Serve para saber se um problema é do sistema ou de um fornecedor antes de mexer numa chave. O teste do e-mail só confere as credenciais, sem enviar nada.
 
 ## Log de auditoria
 

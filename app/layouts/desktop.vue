@@ -107,7 +107,7 @@ const HELP_TOPIC_BY_APP: Record<string, string> = {
   report: 'salas',
   admin: 'administracao', 'admin-users': 'administracao', 'admin-user': 'administracao', 'admin-content': 'administracao',
   'admin-reports': 'administracao', 'admin-mail': 'administracao', 'admin-announcements': 'administracao',
-  'admin-announcement-form': 'administracao', 'admin-stats': 'administracao', 'admin-funnel': 'administracao', 'admin-flags': 'administracao', 'admin-audit': 'administracao',
+  'admin-announcement-form': 'administracao', 'admin-stats': 'administracao', 'admin-funnel': 'administracao', 'admin-system-config': 'administracao', 'admin-audit': 'administracao',
   'admin-prompt': 'administracao',
 }
 const HELP_TOPIC_BY_RESOURCE: Record<string, string> = { tokens: 'tokens', documents: 'documentos', scenarios: 'cenarios', scenes: 'cenas-e-editor', rooms: 'salas' }

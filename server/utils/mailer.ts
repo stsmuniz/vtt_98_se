@@ -107,7 +107,30 @@ export async function sendMail(message: MailMessage): Promise<void> {
     if (!res.ok) throw new Error(`SendPulse: falha ao enviar e-mail (HTTP ${res.status}): ${await res.text().catch(() => '')}`)
 }
 
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+export type MailServiceCheck = { provider: string, configured: boolean }
+
+/**
+ * Para a aba Serviços da Configuração do Sistema: diz qual caminho `sendMail` usaria e, se for o
+ * SendPulse, pede um token novo (sem gravar no cache) para provar que as credenciais funcionam.
+ * Não envia e-mail. Lança se a autenticação falhar.
+ */
+export async function checkMailService(): Promise<MailServiceCheck> {
+    if (mailtrapSandbox()) return { provider: 'Mailtrap (caixa de testes)', configured: true }
+    if (!configured()) return { provider: 'SendPulse (não configurado)', configured: false }
+    const res = await fetch(`${API}/oauth/access_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            grant_type: 'client_credentials',
+            client_id: process.env.SENDPULSE_API_ID,
+            client_secret: process.env.SENDPULSE_API_SECRET,
+        }),
+    })
+    if (!res.ok) throw new Error(`SendPulse recusou a autenticação (HTTP ${res.status})`)
+    return { provider: 'SendPulse', configured: true }
+}
+
+const escapeHtml =(s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 
 /** Moldura comum dos e-mails: janela Win98 (barra de título azul) sobre o fundo verde-água. */
 function layoutMail(innerHtml: string): string {
