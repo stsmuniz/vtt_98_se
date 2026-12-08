@@ -8,6 +8,7 @@ import { RESOURCES, resourceCacheKey, withArticle, type ResourceKind, type Resou
 import { useDesktop } from '~~/composables/useDesktop'
 import { useDialog } from '~~/composables/useDialog'
 import { useLoadingWindow } from '~~/composables/useLoadingWindow'
+import { track } from '~/utils/track'
 
 /** Lista compartilhada de um recurso (mesma chave em todas as janelas). */
 export function useResourceList(kind: ResourceKind) {
@@ -93,6 +94,7 @@ export function useResourceActions(kind: ResourceKind) {
 
   async function copyRoomLink(raw: ResourceRecord) {
     const url = `${window.location.origin}${roomUrl(raw)}`
+    track('invite_link_copied', { source: 'pasta' }, { room: String(raw.code) })
     try {
       await navigator.clipboard.writeText(url)
       await dialog.alert(`Link copiado:\n${url}`, { title: 'Copiar link' })

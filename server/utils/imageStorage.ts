@@ -24,16 +24,18 @@ const ALLOWED_FORMATS: Record<string, { extension: string, contentType: string }
     gif: { extension: 'gif', contentType: 'image/gif' },
 }
 
+// `data.reason` classifica a recusa para a medição (`upload_rejected`, ver server/utils/api.ts).
 const invalidImage = () => createError({
     statusCode: 400,
     statusMessage: 'O arquivo não é uma imagem válida. Use PNG, JPEG, WebP ou GIF.',
+    data: { reason: 'formato' },
 })
 
 /** Confere tamanho e formato real do arquivo; lança 400 se não for uma imagem aceita. */
 async function inspectImage(buffer: Buffer) {
     if (!buffer?.length) throw invalidImage()
     if (buffer.length > MAX_UPLOAD_BYTES) {
-        throw createError({ statusCode: 400, statusMessage: 'A imagem é grande demais (máximo de 10 MB).' })
+        throw createError({ statusCode: 400, statusMessage: 'A imagem é grande demais (máximo de 10 MB).', data: { reason: 'tamanho' } })
     }
     let metadata: sharp.Metadata
     try {
@@ -44,7 +46,7 @@ async function inspectImage(buffer: Buffer) {
     const format = ALLOWED_FORMATS[metadata.format ?? '']
     if (!format || !metadata.width || !metadata.height) throw invalidImage()
     if (metadata.width * metadata.height > MAX_INPUT_PIXELS) {
-        throw createError({ statusCode: 400, statusMessage: 'A imagem tem resolução grande demais.' })
+        throw createError({ statusCode: 400, statusMessage: 'A imagem tem resolução grande demais.', data: { reason: 'tamanho' } })
     }
     return { metadata, format }
 }
@@ -58,6 +60,8 @@ export type StoredImage = {
     url: string
     width: number
     height: number
+    /** Tamanho do arquivo gravado no Blob, em bytes. */
+    bytes: number
 }
 
 /**
@@ -94,7 +98,7 @@ export async function storeImage(prefix: string, baseName: string, buffer: Buffe
         contentType: format.contentType,
     })
 
-    return { url: blob.url, width, height }
+    return { url: blob.url, width, height, bytes: data.length }
 }
 
 /**
@@ -115,7 +119,7 @@ export async function storeImageVariants(prefix: string, baseName: string, buffe
     try {
         [thumb, full] = await Promise.all([render(DOCUMENT_THUMB_MAX, 80), render(DOCUMENT_FULL_MAX, 85)])
     } catch {
-        throw createError({ statusCode: 400, statusMessage: 'O arquivo não é uma imagem válida (ou é grande demais).' })
+        throw createError({ statusCode: 400, statusMessage: 'O arquivo não é uma imagem válida (ou é grande demais).', data: { reason: 'formato' } })
     }
 
     const upload = async (suffix: string, rendered: typeof thumb): Promise<StoredImage> => {
@@ -124,7 +128,7 @@ export async function storeImageVariants(prefix: string, baseName: string, buffe
             addRandomSuffix: true,
             contentType: 'image/webp',
         })
-        return { url: blob.url, width: rendered.info.width, height: rendered.info.height }
+        return { url: blob.url, width: rendered.info.width, height: rendered.info.height, bytes: rendered.data.length }
     }
 
     const [thumbStored, fullStored] = await Promise.all([upload('thumb', thumb), upload('full', full)])

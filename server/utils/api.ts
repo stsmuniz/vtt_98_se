@@ -248,18 +248,49 @@ type UploadableResourceOptions = {
     validate?: (values: Record<string, unknown>, userId: string) => void | Promise<void>
 }
 
-/** Grava o arquivo enviado e devolve as colunas de imagem da linha (uma imagem, ou miniatura + versão grande). */
-async function storeUploadedImage(file: { filename: string; data: Buffer }, options: UploadableResourceOptions): Promise<Record<string, unknown>> {
-    if (options.storeVariants) {
-        const { thumb, full } = await storeImageVariants(options.storagePrefix!, String(Date.now()), file.data)
-        return {
-            image: thumb.url, width: thumb.width, height: thumb.height,
-            fullImage: full.url, fullWidth: full.width, fullHeight: full.height,
+/** Tipo de upload na medição (`upload_completed`/`upload_rejected`), pelo prefixo do Blob. */
+function uploadKind(options: UploadableResourceOptions): string {
+    return options.storagePrefix === 'tokens' ? 'token'
+        : options.storagePrefix === 'scenarios' ? 'cenario'
+            : options.storagePrefix === 'documents' ? 'documento'
+                : options.storagePrefix ?? 'outro'
+}
+
+/**
+ * Grava o arquivo enviado e devolve as colunas de imagem da linha (uma imagem, ou miniatura +
+ * versão grande). Registra `upload_completed` (bytes recebidos e gravados) ou, se a imagem for
+ * recusada (formato ou tamanho), `upload_rejected` antes de repassar o erro.
+ */
+async function storeUploadedImage(
+    event: any,
+    userId: string,
+    file: { filename: string; data: Buffer },
+    options: UploadableResourceOptions,
+): Promise<Record<string, unknown>> {
+    const kind = uploadKind(options)
+    try {
+        let columns: Record<string, unknown>
+        let bytesOut: number
+        if (options.storeVariants) {
+            const { thumb, full } = await storeImageVariants(options.storagePrefix!, String(Date.now()), file.data)
+            columns = {
+                image: thumb.url, width: thumb.width, height: thumb.height,
+                fullImage: full.url, fullWidth: full.width, fullHeight: full.height,
+            }
+            bytesOut = thumb.bytes + full.bytes
+        } else {
+            // A extensão vem do formato real da imagem (ver imageStorage.ts), nunca do nome enviado.
+            const stored = await storeImage(options.storagePrefix!, String(Date.now()), file.data, options.skipImageResize)
+            columns = { image: stored.url, width: stored.width, height: stored.height }
+            bytesOut = stored.bytes
         }
+        trackServer(event, 'upload_completed', { userId, props: { kind, bytes_in: file.data.length, bytes_out: bytesOut } })
+        return columns
+    } catch (error) {
+        const reason = (error as { data?: { reason?: unknown } })?.data?.reason
+        if (typeof reason === 'string') trackServer(event, 'upload_rejected', { userId, props: { kind, reason } })
+        throw error
     }
-    // A extensão vem do formato real da imagem (ver imageStorage.ts), nunca do nome enviado.
-    const stored = await storeImage(options.storagePrefix!, String(Date.now()), file.data, options.skipImageResize)
-    return { image: stored.url, width: stored.width, height: stored.height }
 }
 
 /**
@@ -331,7 +362,7 @@ export async function createUploadableResource(event: any, options: UploadableRe
     await options.validate?.(values, session.user.id)
 
     if (options.hasImage && file) {
-        Object.assign(values, await storeUploadedImage(file, options))
+        Object.assign(values, await storeUploadedImage(event, session.user.id, file, options))
     }
 
     return db.insert(options.table).values(values).returning()
@@ -393,7 +424,7 @@ export async function updateUploadableResource(event: any, options: UploadableRe
     }
 
     if (options.hasImage && file) {
-        Object.assign(updateData, await storeUploadedImage(file, options))
+        Object.assign(updateData, await storeUploadedImage(event, session.user.id, file, options))
     }
 
     if (options.transformUpdate) {

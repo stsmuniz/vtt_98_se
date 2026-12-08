@@ -2,6 +2,32 @@ import { eq } from 'drizzle-orm'
 import { roomsTable } from '#server/db/schema.ts'
 import { createError, getRouterParam, readBody } from 'h3'
 
+// Medição (`table_activity`): no máximo um evento por sala por minuto nesta instância. O `kind`
+// diz se o que mudou desde o último POST visto aqui foram os desenhos ou os tokens. Só memória
+// local: nenhum comando Redis a mais (outra instância pode gravar o seu, o que não atrapalha a
+// pergunta "a mesa teve atividade?").
+const ACTIVITY_INTERVAL_MS = 60_000
+const lastActivity = new Map<string, { at: number, drawings: string }>()
+
+function trackTableActivity(event: Parameters<typeof trackServer>[0], room: { id: number, code: string, userId: string }, snapshot: object) {
+    const drawings = JSON.stringify((snapshot as { drawings?: unknown }).drawings ?? [])
+    const previous = lastActivity.get(room.code)
+    const now = Date.now()
+    if (previous && now - previous.at < ACTIVITY_INTERVAL_MS) {
+        previous.drawings = drawings
+        return
+    }
+    if (lastActivity.size > 1000) {
+        for (const [code, item] of lastActivity) if (now - item.at > ACTIVITY_INTERVAL_MS) lastActivity.delete(code)
+    }
+    lastActivity.set(room.code, { at: now, drawings })
+    trackServer(event, 'table_activity', {
+        userId: room.userId,
+        roomId: room.id,
+        props: { kind: previous && previous.drawings !== drawings ? 'drawing' : 'token' },
+    })
+}
+
 // Recebe a transmissão ao vivo de edições de token do dono da sala (arrastar, redimensionar,
 // duplicar, remover, atributos) e replica para quem está com a stream de eventos aberta (ver
 // events.get.ts) — sem tocar no banco. Substitui a mensagem `snapshot:live` que antes ia por
@@ -44,6 +70,8 @@ export default defineEventHandler(async (event) => {
         setRoomLiveSnapshot(code, snapshot),
         broadcastSnapshotLive(code, snapshot),
     ])
+
+    trackTableActivity(event, room, snapshot)
 
     return { ok: true }
 })

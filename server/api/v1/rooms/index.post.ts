@@ -49,6 +49,19 @@ export default defineEventHandler(async (event) => {
         sceneId: scene.id,
         snapshot,
     }).returning()
+    if (!room) {
+        throw createError({ statusCode: 500, statusMessage: 'Não foi possível criar a sala.' })
+    }
+
+    trackServer(event, 'room_created', {
+        userId: session.user.id,
+        roomId: room.id,
+        props: {
+            has_password: !!room.password,
+            require_approval: room.settings?.requireApproval === true,
+            from_sample: false,
+        },
+    })
 
     // Nunca devolve o hash da senha, nem ao dono (só `hasPassword`).
     return publicRoomResource(room)

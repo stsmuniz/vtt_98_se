@@ -174,7 +174,9 @@ async function rollDice() {
   }
   rolling.value = true
   try {
-    await session.roll(notationToRoll.value, session.isOwner.value && hidden.value, coin.value)
+    // Medição: de qual aba veio a rolagem, ou `moeda` (um d2 com "cara ou coroa" marcado).
+    const source = coin.value && /d2(?!\d)/i.test(notationToRoll.value) ? 'moeda' : tab.value
+    await session.roll(notationToRoll.value, session.isOwner.value && hidden.value, coin.value, source)
   } catch (error) {
     await useDialog().alert((error as Error).message)
   } finally {

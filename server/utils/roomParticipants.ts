@@ -463,6 +463,15 @@ export async function isApproved(code: string, id: string): Promise<boolean> {
     return (await redis.hexists(approvedKey(code), id)) === 1
 }
 
+/**
+ * Primeira entrada concedida de `id` nesta sala (dentro de TOKEN_TTL_SECONDS)? Usado só pela
+ * medição (`guest_joined`): o /join é chamado de novo a cada recarga da página e a cada consulta
+ * de quem espera aprovação, então sem isto uma pessoa contaria várias vezes. 1 comando (SET NX).
+ */
+export async function markFirstJoin(code: string, id: string): Promise<boolean> {
+    return await redis.set(`room:${code}:joined:${id}`, 1, { nx: true, ex: TOKEN_TTL_SECONDS }) === 'OK'
+}
+
 export type AdmissionResult =
     | { status: 'admitted' }
     /** `created`: pedido novo (o mestre ainda não foi avisado dele). */

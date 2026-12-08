@@ -34,7 +34,7 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 ### FT2 — Medição e funil
 - [x] T1.1 Tabelas de medição — 08/12/2026: migração `0008_analytics` (`analytics_events`, `user_acquisition`, `room_sessions`, com RLS) aplicada no local e no Supabase; insert/delete revertido nos dois, conferindo o SET NULL/CASCADE das FKs
 - [x] T1.3 Helper, endpoint e `trackServer` — 08/12/2026: `lib/analyticsEvents.ts`, `app/utils/track.ts`, `/api/e` e `server/utils/analytics.ts` (com `waitUntil` do `@vercel/functions`). Local: lote válido 204, tipo inventado/tipo de servidor/chave extra descartados, valor cortado em 80, outra origem 403, corpo > 16 KB 413; `sendBeacon` de um Chrome real passou pelo `origin.ts`. O `trackServer` é conferido na T1.2, quando ganhar o primeiro uso
-- [ ] T1.2 Catálogo e instrumentação mínima
+- [ ] T1.2 Catálogo e instrumentação mínima — 08/12/2026: instrumentada e testada no local (`room_created`, `invite_link_copied`, `guest_joined`, `dice_rolled`, `table_activity`, `upload_completed`/`upload_rejected`); falta conferir em produção, no deploy da FT2. `signup_completed` e `session_qualified` vêm com a T1.4 e a T1.5; os da sala de exemplo, com a FT4
 - [ ] T1.4 Primeiro toque (UTM)
 - [ ] T1.5 Sessões qualificadas
 - [ ] T1.6 Applet Funil

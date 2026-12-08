@@ -138,6 +138,27 @@ O catálogo foi conferido contra o código. **Os eventos em negrito são o míni
 
 **Pronto quando:** cada evento em negrito aparecer na tabela ao executar o fluxo correspondente em produção.
 
+**Como ficou (08/12/2026, testado no local):**
+- **`guest_joined`**: o `/join` é chamado de novo a cada recarga da página e a cada consulta de quem espera aprovação. Por isso a entrada conta uma vez por participante e sala, com um `SET NX` no Redis (`markFirstJoin` em `server/utils/roomParticipants.ts`, mesmo prazo do token, 12 h).
+  - Custa 1 comando por entrada concedida, nada no heartbeat.
+  - O evento sai no `/join` do próprio convidado, quando ele entra de fato: assim o `device` vem do User-Agent dele, não do mestre que aprovou.
+  - `approval` é `approved` quando a sala exige aprovação, e `auto` nos demais casos. Quem espera (202) não gera evento.
+  - Sem Redis (participante `anonimo`), não há evento.
+- **`table_activity`**: o `kind` compara os desenhos do POST com os do último POST visto na mesma instância. O primeiro evento de cada sala nessa instância sai como `token`. Basta para responder "a mesa teve atividade?".
+- **`dice_rolled`**: o `DiceRoller.vue` manda `source` com a aba ativa (`dados`, `opcoes`, `presets` ou `notacao`). Quando a caixa "cara ou coroa" está marcada e a notação tem d2, manda `moeda`. Um valor fora da lista é ignorado.
+- **`upload_completed` e `upload_rejected`**: ficam em `storeUploadedImage` (`server/utils/api.ts`), que serve tokens, cenários e documentos, tanto na criação quanto na substituição.
+  - O `StoredImage` passou a trazer `bytes`.
+  - Os erros de imagem levam `data.reason` (`formato` ou `tamanho`).
+  - `cota`, `taxa` e `chave` entram com a FT3 e a FT7.
+- **`invite_link_copied`**: sai do `copyRoomLink`, no menu de contexto da pasta Salas e nas Propriedades, com `source: pasta`. A janela Convidar vem na FT5.
+- **Teste local:** um roteiro com uma conta de teste exercitou cada fluxo:
+  - upload válido e inválido, criação da sala e entrada de convidados (celular e desktop);
+  - convidado recarregando e convidado com aprovação (espera, aprovação, recarga);
+  - rolagens de jogador e de mestre (escondida, moeda e com fonte inválida);
+  - dois POSTs ao vivo seguidos.
+
+  Saíram exatamente os 10 eventos esperados.
+
 ## T1.4 Atribuição de primeiro toque (P0, 1,5 h)
 
 **Cliente** em `app/plugins/first-touch.client.ts`:

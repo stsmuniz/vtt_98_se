@@ -4,6 +4,7 @@ import { createError, getRouterParam, readBody, setResponseStatus } from "h3";
 import { roomsTable, user } from "#server/db/schema.ts";
 import { compare } from "bcrypt-ts";
 import { playerRoomResource, publicRoomResource } from "#server/utils/resources.ts";
+import { markFirstJoin } from "#server/utils/roomParticipants.ts";
 
 // Password is read from the JSON body (never a query string) so it never ends up in
 // access logs, proxy logs, or browser history.
@@ -195,6 +196,25 @@ export default defineEventHandler(async (event) => {
                 accessToken,
                 participant: { id: participant.id, name: participant.name },
             }
+        }
+    }
+
+    // Medição: a entrada de um convidado (não o mestre) conta uma vez por pessoa e sala.
+    if (!isOwner && participant.id !== 'anonimo') {
+        const firstJoin = await markFirstJoin(code, participant.id).catch((error: unknown) => {
+            console.error(`Erro ao marcar a entrada na sala ${code} no Redis:`, error)
+            return false
+        })
+        if (firstJoin) {
+            const userAgent = getRequestHeader(event, 'user-agent') ?? ''
+            trackServer(event, 'guest_joined', {
+                userId: session?.user?.id ?? null,
+                roomId: room.id,
+                props: {
+                    approval: requireApproval ? 'approved' : 'auto',
+                    device: /Mobi|Android|iPhone|iPad|iPod/i.test(userAgent) ? 'mobile' : 'desktop',
+                },
+            })
         }
     }
 

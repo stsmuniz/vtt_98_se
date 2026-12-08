@@ -3,6 +3,9 @@ import { roomsTable } from '#server/db/schema.ts'
 import { createError, getRouterParam, readBody, setResponseHeader } from 'h3'
 import { parseNotation, rollParsed, type ParsedNotation } from '../../../../lib/diceEngine'
 
+/** De onde veio a rolagem no rolador (aba ou moeda), só para a medição (`dice_rolled`). */
+const ROLL_SOURCES = new Set(['dados', 'opcoes', 'presets', 'notacao', 'moeda'])
+
 // Rolagem de dados dentro da sala: qualquer participante (mesma checagem de acesso do
 // events.get.ts) rola; o servidor sorteia, grava no histórico da sala e transmite a todos.
 // `hidden` só vale para o dono (mestre) e a rolagem só é entregue a ele.
@@ -37,6 +40,7 @@ export default defineEventHandler(async (event) => {
         notation?: unknown
         hidden?: boolean
         coin?: boolean
+        source?: unknown
     }>(event).catch(() => null)
 
     if (!body || typeof body !== 'object' || typeof body.notation !== 'string') {
@@ -88,6 +92,16 @@ export default defineEventHandler(async (event) => {
 
     await appendDiceRoll(code, roll)
     await broadcastDiceRoll(code, roll)
+
+    trackServer(event, 'dice_rolled', {
+        userId: participant.userId ?? null,
+        roomId: room.id,
+        props: {
+            by: isOwner ? 'gm' : 'player',
+            hidden: roll.hidden,
+            ...(typeof body.source === 'string' && ROLL_SOURCES.has(body.source) ? { source: body.source } : {}),
+        },
+    })
 
     return roll
 })

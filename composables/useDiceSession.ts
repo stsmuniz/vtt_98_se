@@ -137,8 +137,11 @@ export function useDiceSession(scope: DiceScope = 'local') {
     latestLocal.value = null
   }
 
-  /** Rola uma notação (ver lib/diceEngine.ts). Lança Error com a mensagem para o usuário. */
-  async function roll(notation: string, hidden = false, coin = false) {
+  /**
+   * Rola uma notação (ver lib/diceEngine.ts). Lança Error com a mensagem para o usuário.
+   * `source` (aba do rolador ou `moeda`) só vai para a medição da sala (`dice_rolled`).
+   */
+  async function roll(notation: string, hidden = false, coin = false, source?: string) {
     if (isRoomScope) {
       const ctx = context.value
       if (!ctx) throw new Error('Você não está em uma sala.')
@@ -146,7 +149,7 @@ export function useDiceSession(scope: DiceScope = 'local') {
       const response = await fetch(`/api/rooms/${ctx.code}/dice`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(ctx.token ? { 'X-Room-Token': ctx.token } : {}) },
-        body: JSON.stringify({ notation, hidden, coin }),
+        body: JSON.stringify({ notation, hidden, coin, ...(source ? { source } : {}) }),
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
