@@ -37,6 +37,10 @@ import { barFraction, barZoomFactor, defaultBarColor } from '~~/lib/tokenBars'
 import { statusInitial, statusTextColor, type TokenStatusEntry } from '~~/lib/tokenStatuses'
 import { DEFAULT_DRAW_STYLE, DEFAULT_TEXT_FONT, newDrawingId, textFontFamily, type DrawStyle, type DrawingTool, type SceneDrawing, type StagePing, type TextFont } from '~~/lib/drawings'
 import { useDrawingTools } from '~~/composables/useDrawingTools'
+import { usePinchZoom } from '~~/composables/usePinchZoom'
+import { useLongPress } from '~~/composables/useLongPress'
+import { useCoarsePointer } from '~~/composables/useCoarsePointer'
+import Konva from 'konva'
 
 /**
  * Versão da imagem do token "recolorida" por um status: a cor é pintada só onde a imagem
@@ -395,6 +399,28 @@ function onWheel(e: any) {
   nextTick(clampOffset)
 }
 
+// Pinça (aproxima/afasta em torno do ponto entre os dedos) e pan de dois dedos, também com
+// ferramenta de desenho (mobile/AC-013/AC-014). O traço em andamento é descartado.
+const pinch = usePinchZoom(root, {
+  view: () => ({ scale: props.scale, ox: offset.x, oy: offset.y }),
+  min: () => props.minZoom / 100,
+  max: () => props.maxZoom / 100,
+  canStart: () => !Konva.isDragging(),
+  onStart: () => {
+    stopPan()
+    drawingTools.cancel()
+    autoFit = false
+  },
+  onChange: (next) => {
+    const percent = Math.round(next.scale * 100)
+    appliedScale = next.scale
+    offset.x = next.ox
+    offset.y = next.oy
+    if (percent !== Math.round(props.scale * 100)) emit('zoom', percent)
+    nextTick(clampOffset)
+  },
+})
+
 // Mover a cena: botão esquerdo no fundo (ou no vazio) ou botão do meio em qualquer lugar.
 let pan: { startX: number; startY: number; ox: number; oy: number; moved: boolean } | null = null
 let justPanned = false
@@ -411,9 +437,11 @@ function onStageDown(e: any) {
   // Ferramenta de desenho: o botão do meio continua movendo a câmera; o resto desenha.
   if (activeTool.value !== 'select' && button !== 1) {
     if (isTouch && (evt as TouchEvent).touches.length > 1) return
+    if (pinch.active.value) return
     drawingTools.down(evt, button)
     return
   }
+  if (isTouch && ((evt as TouchEvent).touches.length > 1 || pinch.active.value)) return
   const onEmpty = e.target === e.target.getStage() || e.target.attrs.id === 'scene'
   if (!(button === 1 || (button === 0 && onEmpty))) return
   const point = isTouch ? (evt as TouchEvent).touches[0] : (evt as MouseEvent)
@@ -424,11 +452,12 @@ function onStageDown(e: any) {
   window.addEventListener('mouseup', stopPan)
   window.addEventListener('touchmove', onPanMove, { passive: true })
   window.addEventListener('touchend', stopPan)
+  window.addEventListener('touchcancel', stopPan)
   setStageCursor('grabbing')
 }
 
 function onPanMove(evt: MouseEvent | TouchEvent) {
-  if (!pan) return
+  if (!pan || pinch.active.value) return
   const point = 'touches' in evt ? evt.touches[0] : evt
   if (!point) return
   const dx = point.clientX - pan.startX
@@ -446,6 +475,7 @@ function stopPan() {
   window.removeEventListener('mouseup', stopPan)
   window.removeEventListener('touchmove', onPanMove)
   window.removeEventListener('touchend', stopPan)
+  window.removeEventListener('touchcancel', stopPan)
   if (pan?.moved) {
     // O "click" que o Konva dispara depois de arrastar o fundo não deve desmarcar o token.
     justPanned = true
@@ -632,10 +662,30 @@ const tokenGroups = computed(() => [...tokens.value].reverse().map((token) => {
   }
 }))
 
-const transformerConfig = {
+// Em tela de toque as âncoras de redimensionar e girar têm 24 px e a de girar fica mais afastada (mobile/AC-017).
+const coarse = useCoarsePointer()
+const transformerConfig = computed(() => ({
   keepRatio: true,
   enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
-}
+  ...(coarse.value ? { anchorSize: 24, anchorCornerRadius: 4, rotateAnchorOffset: 40, padding: 4 } : {}),
+}))
+
+// Pressão longa num token = botão direito: abre o menu do token (o iOS não dispara `contextmenu`) (mobile/AC-018).
+useLongPress(root, {
+  pick: (e) => {
+    const stage = stageRef.value?.getNode()
+    if (!stage || activeTool.value !== 'select') return null
+    const rect = stage.container().getBoundingClientRect()
+    const hit = stage.getIntersection({ x: e.clientX - rect.left, y: e.clientY - rect.top })
+    let node: any = hit
+    while (node && !(typeof node.id === 'function' && String(node.id()).startsWith('token-'))) node = node.parent
+    return node ? Number(String(node.id()).slice('token-'.length)) : null
+  },
+  onFire: (id, e) => {
+    emit('select', id)
+    emit('context', { id, x: e.clientX, y: e.clientY })
+  },
+})
 
 // Liga o transformador ao token selecionado (à IMAGEM, não ao grupo).
 watch(() => props.selected, async (id) => {
@@ -872,6 +922,7 @@ defineExpose({
           @dragend="(e: any) => onDragEnd(e, group.id)"
           @contextmenu="(e: any) => onContext(e, group.id)"
           @dblclick="emit('dblclick', group.id)"
+          @dbltap="emit('dblclick', group.id)"
         >
           <VImage :config="group.imageConfig" @transformend="(e: any) => onTransformEnd(e, group.id)" />
           <VImage v-if="group.tintConfig" :config="group.tintConfig" />
@@ -965,6 +1016,8 @@ defineExpose({
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Gestos do mapa (pinça, arrasto) são nossos; o navegador não rola nem dá zoom aqui. */
+  touch-action: none;
   background: var(--c-shadow);
 }
 .editor-stage-canvas {

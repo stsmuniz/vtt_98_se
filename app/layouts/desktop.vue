@@ -14,6 +14,8 @@ import { useDesktop } from '~~/composables/useDesktop'
 import { useDialog } from '~~/composables/useDialog'
 import { useAnnouncements } from '~~/composables/useAnnouncements'
 import { useSampleRoom } from '~~/composables/useSampleRoom'
+import { useCoarsePointer } from '~~/composables/useCoarsePointer'
+import { TOUCH_MODE_CLASSES, touchModeClasses } from '~~/lib/touchMode'
 import { menusRegistry } from '~~/composables/useWindow'
 import { parseMenuLabel } from '~/utils/menu'
 import { usePreferences } from '~~/composables/usePreferences'
@@ -25,6 +27,7 @@ const desktop = useDesktop()
 const dialog = useDialog()
 const announcements = useAnnouncements()
 const sampleRoom = useSampleRoom()
+const coarse = useCoarsePointer()
 const prefs = usePreferences()
 const sounds = useSystemSounds()
 
@@ -202,6 +205,15 @@ onMounted(() => {
   window.addEventListener('pointerdown', sounds.unlock, { once: true })
   window.addEventListener('keydown', sounds.unlock, { once: true })
   document.body.classList.add('desktop-mode')
+  // Convenção única de toque/celular (mobile/AC-001): classes na body, reagem a girar e a trocar de ponteiro.
+  watch(
+    () => touchModeClasses({ coarse: coarse.value, areaWidth: wm.state.value.area.w, areaHeight: wm.state.value.area.h }),
+    (classes) => {
+      document.body.classList.remove(...TOUCH_MODE_CLASSES)
+      if (classes.length) document.body.classList.add(...classes)
+    },
+    { immediate: true },
+  )
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', onWindowBlur)
@@ -216,7 +228,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateDpr)
   document.documentElement.style.removeProperty('--ui-scale')
-  document.body.classList.remove('desktop-mode')
+  document.body.classList.remove('desktop-mode', ...TOUCH_MODE_CLASSES)
   window.removeEventListener('keydown', onKeyDown)
   window.removeEventListener('keyup', onKeyUp)
   window.removeEventListener('blur', onWindowBlur)
@@ -253,6 +265,11 @@ body.desktop-mode {
   background: var(--c-desktop);
   /* Escala da interface (Configurações > Aparência). O canvas do Konva desfaz o zoom. */
   zoom: var(--ui-scale, 1);
+  /* Celular (mobile/AC-002): sem puxar-para-recarregar, sem zoom por toque duplo, texto sem ajuste automático. */
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 </style>
 
@@ -268,7 +285,7 @@ body.desktop-mode {
 
 .desktop-area {
   position: absolute;
-  inset: 0 0 var(--taskbar-h) 0;
+  inset: 0 0 var(--taskbar-total) 0;
   overflow: hidden;
 }
 

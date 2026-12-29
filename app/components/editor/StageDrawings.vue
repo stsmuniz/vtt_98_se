@@ -15,7 +15,9 @@ import {
   Transformer as VTransformer,
 } from 'vue-konva'
 import { textFontFamily, type SceneDrawing } from '~~/lib/drawings'
+import { useCoarsePointer } from '~~/composables/useCoarsePointer'
 
+const coarse = useCoarsePointer()
 const props = withDefaults(defineProps<{
   scale: number
   preview?: SceneDrawing | null
@@ -147,7 +149,8 @@ const transformerConfig = computed(() => {
     borderStroke: '#000080',
     anchorStroke: '#000080',
     anchorFill: '#ffffff',
-    anchorSize: 8,
+    anchorSize: coarse.value ? 24 : 8,
+    ...(coarse.value ? { rotateAnchorOffset: 40, anchorCornerRadius: 4 } : {}),
   }
 })
 

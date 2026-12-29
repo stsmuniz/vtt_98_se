@@ -1,0 +1,1121 @@
+{
+  "schema": 1,
+  "sinais": {
+    "DOCUMENTO_NAO_PREENCHIDO::mobile::.spec\\features\\mobile\\governance.json": {
+      "codigo": "DOCUMENTO_NAO_PREENCHIDO",
+      "feature": "mobile",
+      "ref": ".spec\\features\\mobile\\governance.json",
+      "ocorrencias": 72,
+      "primeiraVez": "2026-12-29T11:36:10.452Z",
+      "ultimaVez": "2026-12-29T11:36:12.677Z",
+      "gitRev": "d24658e"
+    },
+    "DOCUMENTO_RASCUNHO::mobile::.spec\\features\\mobile\\governance.json": {
+      "codigo": "DOCUMENTO_RASCUNHO",
+      "feature": "mobile",
+      "ref": ".spec\\features\\mobile\\governance.json",
+      "ocorrencias": 12,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T11:37:19.494Z",
+      "gitRev": "d24658e"
+    },
+    "REVISAO_IMPACTO_PENDENTE::mobile::.spec\\features\\mobile\\governance.json": {
+      "codigo": "REVISAO_IMPACTO_PENDENTE",
+      "feature": "mobile",
+      "ref": ".spec\\features\\mobile\\governance.json",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-001": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-001",
+      "ocorrencias": 18,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-002": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-002",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-004": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-004",
+      "ocorrencias": 9,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-009": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-009",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-014": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-014",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-016": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-016",
+      "ocorrencias": 9,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "ARQUIVO_INEXISTENTE::mobile::T-025": {
+      "codigo": "ARQUIVO_INEXISTENTE",
+      "feature": "mobile",
+      "ref": "T-025",
+      "ocorrencias": 9,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-001": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-001",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-002": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-002",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-003": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-003",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-004": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-004",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-005": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-005",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-006": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-006",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-007": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-007",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-008": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-008",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-009": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-009",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-010": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-010",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-011": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-011",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-012": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-012",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-013": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-013",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-014": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-014",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-015": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-015",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-016": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-016",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-017": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-017",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-018": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-018",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-019": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-019",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-020": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-020",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-021": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-021",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-022": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-022",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-023": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-023",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-024": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-024",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-025": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-025",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-026": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-026",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-027": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-027",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-028": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-028",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-029": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-029",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-030": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-030",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-031": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-031",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-032": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-032",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-033": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-033",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-034": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-034",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-035": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-035",
+      "ocorrencias": 4,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "GLOB_SEM_ARQUIVOS::—::P-002": {
+      "codigo": "GLOB_SEM_ARQUIVOS",
+      "feature": "—",
+      "ref": "P-002",
+      "ocorrencias": 9,
+      "primeiraVez": "2026-12-29T11:36:10.453Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "STATUS_INVALIDO::mobile::.spec\\features\\mobile\\spec.md": {
+      "codigo": "STATUS_INVALIDO",
+      "feature": "mobile",
+      "ref": ".spec\\features\\mobile\\spec.md",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:03:58.512Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "Q_STATUS_INVALIDO::mobile::Q-005": {
+      "codigo": "Q_STATUS_INVALIDO",
+      "feature": "mobile",
+      "ref": "Q-005",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:03:58.513Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "Q_STATUS_INVALIDO::mobile::Q-006": {
+      "codigo": "Q_STATUS_INVALIDO",
+      "feature": "mobile",
+      "ref": "Q-006",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:03:58.513Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "Q_STATUS_INVALIDO::mobile::Q-009": {
+      "codigo": "Q_STATUS_INVALIDO",
+      "feature": "mobile",
+      "ref": "Q-009",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:03:58.513Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "Q_STATUS_INVALIDO::mobile::Q-010": {
+      "codigo": "Q_STATUS_INVALIDO",
+      "feature": "mobile",
+      "ref": "Q-010",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:03:58.513Z",
+      "ultimaVez": "2026-12-29T14:36:31.674Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_TESTE::mobile::AC-036": {
+      "codigo": "AC_SEM_TESTE",
+      "feature": "mobile",
+      "ref": "AC-036",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:03:58.513Z",
+      "ultimaVez": "2026-12-29T14:03:58.513Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-001": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-001",
+      "ocorrencias": 15,
+      "primeiraVez": "2026-12-29T14:36:25.836Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-002": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-002",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-003": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-003",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-006": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-006",
+      "ocorrencias": 10,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-013": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-013",
+      "ocorrencias": 15,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-014": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-014",
+      "ocorrencias": 10,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-018": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-018",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-019": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-019",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-020": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-020",
+      "ocorrencias": 10,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-021": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-021",
+      "ocorrencias": 15,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "TASK_CONCLUIDA_SEM_PROVA::mobile::T-029": {
+      "codigo": "TASK_CONCLUIDA_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "T-029",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-001": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-001",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-002": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-002",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-003": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-003",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-004": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-004",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-005": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-005",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-006": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-006",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-007": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-007",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-008": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-008",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-009": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-009",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-010": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-010",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-011": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-011",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-012": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-012",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-013": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-013",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-014": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-014",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-015": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-015",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-016": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-016",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-017": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-017",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-018": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-018",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-019": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-019",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-020": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-020",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-021": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-021",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-022": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-022",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-023": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-023",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-024": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-024",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-025": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-025",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-026": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-026",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-027": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-027",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-028": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-028",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-029": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-029",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-030": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-030",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-031": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-031",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-032": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-032",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-033": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-033",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-034": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-034",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-035": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-035",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "AC_SEM_PROVA::mobile::AC-036": {
+      "codigo": "AC_SEM_PROVA",
+      "feature": "mobile",
+      "ref": "AC-036",
+      "ocorrencias": 5,
+      "primeiraVez": "2026-12-29T14:36:25.837Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "Q_ABERTA::mobile::Q-005": {
+      "codigo": "Q_ABERTA",
+      "feature": "mobile",
+      "ref": "Q-005",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:37:58.769Z",
+      "ultimaVez": "2026-12-29T14:38:03.441Z",
+      "gitRev": "147b763"
+    },
+    "Q_ABERTA::mobile::Q-006": {
+      "codigo": "Q_ABERTA",
+      "feature": "mobile",
+      "ref": "Q-006",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:37:58.770Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "Q_ABERTA::mobile::Q-009": {
+      "codigo": "Q_ABERTA",
+      "feature": "mobile",
+      "ref": "Q-009",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:37:58.770Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "Q_ABERTA::mobile::Q-010": {
+      "codigo": "Q_ABERTA",
+      "feature": "mobile",
+      "ref": "Q-010",
+      "ocorrencias": 3,
+      "primeiraVez": "2026-12-29T14:37:58.770Z",
+      "ultimaVez": "2026-12-29T14:38:03.442Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-003": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-003",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-004": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-004",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-005": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-005",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-007": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-007",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-008": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-008",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-009": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-009",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-010": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-010",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-011": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-011",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-012": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-012",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-017": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-017",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-018": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-018",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-019": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-019",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-020": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-020",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-027": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-027",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-028": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-028",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-029": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-029",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-030": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-030",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-031": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-031",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-032": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-032",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-033": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-033",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    },
+    "VERIFY_FALHOU::mobile::AC-034": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "mobile",
+      "ref": "AC-034",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-29T14:42:20.327Z",
+      "ultimaVez": "2026-12-29T14:42:20.327Z",
+      "gitRev": "147b763"
+    }
+  }
+}

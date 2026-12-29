@@ -9,7 +9,7 @@ const emit = defineEmits<{ cancel: [] }>()
       <div class="room-waiting-body" role="status" data-test="room-waiting">
         <div class="room-waiting-head">
           <UiIcon name="lock" :size="32" />
-          <p>O mestre precisa aprovar a sua entrada. Aguarde: esta janela some sozinha assim que ele decidir.</p>
+          <p>Aguardando o mestre aprovar. Você pode fechar e voltar com o mesmo link.</p>
         </div>
         <div class="room-waiting-buttons">
           <button type="button" @click="emit('cancel')">Cancelar</button>
@@ -49,5 +49,14 @@ const emit = defineEmits<{ cancel: [] }>()
 }
 .room-waiting-buttons button {
   min-width: 80px;
+}
+
+/* Em celular a janela da sala já é a moldura: o diálogo perde a sua (mobile/AC-022). */
+body.is-mobile .room-waiting :deep(.ui-window--dialog) {
+  box-shadow: none;
+  background: transparent;
+}
+body.is-mobile .room-waiting :deep(.ui-window--dialog > .title-bar) {
+  display: none;
 }
 </style>

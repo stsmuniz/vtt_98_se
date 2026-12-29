@@ -19,7 +19,7 @@ npm run generate   # static generation
 npm run preview    # preview a production build locally
 ```
 
-There is no lint or test setup configured in this repo — do not assume `npm run lint`/`npm test` exist.
+There is no lint setup — do not assume `npm run lint` exists. Tests: `npm test` (= `node --test`) runs `test/**`. Pure-logic tests import `lib/*.ts` directly (Node 24 type stripping, so those files stay import-free); screen tests (`test/mobile/*.test.js`) drive Chrome through the Playwright library with the profiles in `test/helpers/browser.mjs` (360×640, 640×360, 390×844, tablet, desktop), start `npm run dev` if nothing answers on `BASE_URL`, and seed a throwaway account/room in the LOCAL Postgres only (`test/helpers/seed.mjs` refuses any non-localhost `DATABASE_URL`, so run `docker compose up -d` first). Every test title carries `@spec:AC-xxx` (onp-spec-driven, feature `mobile` in `.spec/features/mobile`).
 
 ### Database (Drizzle + Supabase Postgres)
 

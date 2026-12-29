@@ -49,3 +49,7 @@ Avisos, perguntas e confirmações aparecem em caixas de mensagem, que bloqueiam
 ## No celular e em telas pequenas
 
 Em telas pequenas, todas as janelas abrem **maximizadas** e os botões da barra de tarefas mostram só o ícone. O sistema funciona, mas foi pensado para telas maiores.
+
+- Toda janela abre inteira dentro da tela e se ajusta quando você gira o aparelho.
+- O aviso de privacidade da primeira visita vira uma faixa pequena acima da barra de tarefas.
+- Os gestos do mapa (pinça, dois dedos, pressão longa) estão descritos em **Salas**, na seção "Jogando pelo celular".

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "large": true,
+  "documentationContract": "onp-docs-v1",
+  "domains": [],
+  "clientRequest": "analise o projeto no estado atual, levante mudanças necessárias para melhorar o uso no mobile, liste e esquadrinhe o que precisa ser alterado para que cada uma dessas mudanças possa ser desenvolvida.",
+  "review": {
+    "summary": "Releitos: .spec/constituicao.md (preset base), CLAUDE.md (grade de fonte de 16 px, SSE+Redis sem WebSocket, sala pública sem conta, políticas de medição/opt-out, aviso 'não há test runner'), docs/preparacao/FT6 T2.6 e README (Fase 9 VTT98CE em espera). Contrato tocado: Fase 9 em espera. O cliente respondeu em 29/12/2026 'Só Onda 0' (Q-008), então a feature entra apenas como T2.6 e não antecipa a Fase 9. Mudanças previstas respeitam a grade de fontes, o SSE e a regra de props de medição (nenhum evento novo na Onda 0). CLAUDE.md afirma que não há test runner: T-001 passa a criar um e atualiza essa frase. Nenhum PRD/ADR anterior do repositório (não há outros em .spec/). Sem conflito remanescente.",
+    "reviewer": "Claude Code (Sonnet 5.5), sessão de 29/12/2026",
+    "conflicts": [],
+    "fingerprint": "f4311aa348e88b1ae9648f9087fb02adc7b79ff0a3134e20d130209e0d1023dd",
+    "ownFingerprint": "f4311aa348e88b1ae9648f9087fb02adc7b79ff0a3134e20d130209e0d1023dd",
+    "reviewedAt": "2026-12-29T14:37:58.591Z",
+    "documents": [
+      ".spec/features/mobile/prd.md",
+      ".spec/features/mobile/adr.md",
+      ".spec/features/mobile/design.md",
+      ".spec/features/mobile/spec.md",
+      ".spec/features/mobile/tasks.md",
+      ".spec/features/mobile/research.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  },
+  "decisions": []
+}

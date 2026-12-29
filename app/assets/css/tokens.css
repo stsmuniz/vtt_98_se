@@ -76,6 +76,9 @@
 
   /* Shell */
   --taskbar-h: 28px;
+  /* Barra de tarefas + área segura inferior (indicador do iPhone): o fundo da barra desce até a borda. */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --taskbar-total: calc(var(--taskbar-h) + var(--safe-bottom));
   --icon-cell: 75px;
 
   /* Camadas */

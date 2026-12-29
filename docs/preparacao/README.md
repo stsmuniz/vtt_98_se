@@ -104,4 +104,15 @@ Legenda: ⬜ não iniciada · 🟨 em andamento · ✅ concluída · ⏸ pausada
 
 ## Pendências do celular (T2.6)
 
-_(preencher na FT6; o que não bloqueia o jogador vira insumo da Fase 9 do rework, VTT98CE)_
+_(o que não bloqueia o jogador vira insumo da Fase 9 do rework, VTT98CE)_
+
+Rodada de 29/12/2026, em Chrome emulado (360×640 e 640×360, toque real via CDP). **Não houve teste em aparelho real** (Android/iOS): por isso T2.6 segue sem tique. Especificação e testes em `.spec/features/mobile` e `test/mobile`.
+
+Feito na Onda 0: aviso de medição em faixa compacta (cobria o botão Entrar), classes `is-touch`/`is-mobile`, viewport e área segura, janelas que sempre cabem e reajustam ao girar, último nome lembrado e teclado não abre sozinho, pinça e pan de dois dedos no mapa e no visualizador, gesto cancelado não deixa nada preso, duplo toque abre documento, pressão longa abre o menu do token, âncoras de 24 px, rolador com controles de 40 px, reconexão (segundo plano, rede, 45 s de silêncio).
+
+Falta para fechar T2.6:
+- Rodar a lista da T-028 em Chrome/Android e Safari/iOS (diálogo de nome com teclado real, pinça, pan, documento, rolador, volta do segundo plano, mapa de 4096 px) e medir o tempo até o mapa em 4G com um build de produção (`MOBILE_4G=1`).
+- Teclado do iOS (`visualViewport`), zoom da escala de interface em `canvasPoint`/`dragBarTo` (T-005) e salvar pendências ao ocultar a aba (decisão de produto).
+- T-015 (resto): barras de atributo de 28 px com − e + visíveis, selos de status por toque, alça de escala da cena; T-016 (barra de ações da seleção) e T-004 (alvos de 40 px em geral) ficaram para a Fase 9.
+
+Ondas 1 a 5 (casca, menus, PWA, páginas públicas, desempenho do mapa de 4096 px) seguem em espera, conforme decisão de 29/12/2026.

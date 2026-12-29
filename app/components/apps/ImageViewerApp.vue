@@ -6,6 +6,7 @@
  */
 import type { MenuDef } from '~/utils/menu'
 import { useWindow } from '~~/composables/useWindow'
+import { usePinchZoom } from '~~/composables/usePinchZoom'
 
 const props = defineProps<{ src: string; name?: string }>()
 
@@ -74,7 +75,7 @@ function onPointerDown(event: PointerEvent) {
   canvas.value?.setPointerCapture(event.pointerId)
 }
 function onPointerMove(event: PointerEvent) {
-  if (!drag) return
+  if (!drag || pinch.active.value) return
   offset.x = drag.ox + (event.clientX - drag.x)
   offset.y = drag.oy + (event.clientY - drag.y)
   autoFit.value = false
@@ -85,6 +86,21 @@ function onPointerUp(event: PointerEvent) {
   dragging.value = false
   canvas.value?.releasePointerCapture(event.pointerId)
 }
+
+// Pinça (e pan de dois dedos) com o mesmo cálculo do mapa (mobile/AC-024).
+const pinch = usePinchZoom(canvas, {
+  view: () => ({ scale: scale.value, ox: offset.x, oy: offset.y }),
+  min: () => MIN_SCALE,
+  max: () => MAX_SCALE,
+  onStart: () => { drag = null; dragging.value = false },
+  onChange: (next) => {
+    scale.value = next.scale
+    offset.x = next.ox
+    offset.y = next.oy
+    autoFit.value = false
+    clamp()
+  },
+})
 
 function toggleFit() {
   if (autoFit.value) actualSize()

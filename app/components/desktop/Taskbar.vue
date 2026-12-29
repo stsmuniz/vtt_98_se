@@ -121,8 +121,9 @@ function openWinMenu(id: string, event: MouseEvent) {
   display: flex;
   align-items: center;
   gap: var(--sp-1);
-  height: var(--taskbar-h);
-  padding: 2px;
+  box-sizing: border-box;
+  height: var(--taskbar-total);
+  padding: 2px 2px calc(2px + var(--safe-bottom));
   background: var(--c-surface);
   box-shadow: inset 0 1px var(--c-surface-light), inset 0 2px var(--c-highlight);
   font-family: var(--font-ui);

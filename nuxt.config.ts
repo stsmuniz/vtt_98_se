@@ -38,7 +38,8 @@ export default defineNuxtConfig({
       ],
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' },
+        { name: 'theme-color', content: '#008080' },
         { name: 'description', content: 'Mesa virtual gratuita e leve para RPG de mesa com visual nostálgico de Windows 98, suporte a tokens, mapas e sincronização em tempo real.' },
         { property: 'og:site_name', content: 'VTT 98 SE' },
         { property: 'og:type', content: 'website' },

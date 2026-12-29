@@ -558,4 +558,14 @@ select { height: 2rem; }
 .roll-dice { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .roll-die { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .roll-die.dropped { color: var(--c-text-disabled); }
+
+/* Em toque os controles do rolador têm pelo menos 40 px de altura (mobile/AC-023). */
+body.is-touch .dice-roller-container button,
+body.is-touch .dice-roller-container input,
+body.is-touch .dice-roller-container select {
+  min-height: 40px;
+}
+body.is-touch .dice-roller-container .dice-pool-remove {
+  min-width: 40px;
+}
 </style>

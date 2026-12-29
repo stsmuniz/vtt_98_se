@@ -1,5 +1,5 @@
 {
-  "testCommand": "node --test",
+  "testCommand": "node --test --test-reporter=tap --test-concurrency=1",
   "reporter": "tap",
   "testGlobs": [
     "test/**",

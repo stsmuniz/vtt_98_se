@@ -11,6 +11,7 @@
  *   route  — a página atual (editor de cena, sala), sempre id 'route'
  *   inline — janela declarada por um componente (iniciativa, propriedades do token)
  */
+import { MOBILE_BREAKPOINT } from '~~/lib/touchMode'
 import type { IconName } from '~/utils/icons'
 
 export type WinState = 'normal' | 'minimized' | 'maximized'
@@ -72,8 +73,8 @@ export interface OpenOptions {
 
 const CASCADE_STEP = 24
 const Z_RENUMBER_AT = 5000
-/** Abaixo desta largura toda janela abre maximizada. */
-export const MOBILE_BREAKPOINT = 768
+/** Abaixo desta largura toda janela abre maximizada (valor único em lib/touchMode.ts). */
+export { MOBILE_BREAKPOINT }
 
 // ----- partes não serializáveis (só cliente) -----
 const shortcutsById = new Map<string, ShortcutMap>()
@@ -130,8 +131,14 @@ export function useWindowManager() {
   function clampRect(rect: Rect, entry?: Pick<WinEntry, 'minSize'>): Rect {
     const { w: aw, h: ah } = state.value.area
     const min = entry?.minSize ?? { w: 200, h: 120 }
-    const w = Math.max(min.w, Math.min(rect.w, aw))
-    const h = Math.max(min.h, Math.min(rect.h, ah))
+    // O tamanho mínimo nunca passa da área: em 360×640 uma janela de 480 px de mínimo encolhe e o
+    // conteúdo rola por dentro (mobile/AC-005).
+    const w = Math.max(Math.min(min.w, aw), Math.min(rect.w, aw))
+    const h = Math.max(Math.min(min.h, ah), Math.min(rect.h, ah))
+    if (isMobile.value) {
+      // Celular: a janela inteira fica dentro da área (sem borda nem botão para fora).
+      return { x: Math.max(0, Math.min(rect.x, aw - w)), y: Math.max(0, Math.min(rect.y, ah - h)), w, h }
+    }
     // A barra de título precisa continuar alcançável.
     const x = Math.max(-w + 80, Math.min(rect.x, aw - 80))
     const y = Math.max(0, Math.min(rect.y, ah - 24))

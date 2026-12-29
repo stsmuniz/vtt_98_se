@@ -642,15 +642,61 @@ let roomEventsReconnectTimer: ReturnType<typeof setTimeout> | null = null
  *  o servidor quando as salas ao vivo estão pausadas (chave `liveStreams`, T4.4) ou fora do ar. */
 let roomEventsFailures = 0
 
+// Resiliência da conexão no celular (mobile/AC-025/AC-026): aba em segundo plano, rede que volta e
+// conexão que para de falar sem avisar. O servidor manda um `ping` a cada poucos segundos; 45 s sem
+// nenhuma mensagem é conexão morta e ela é refeita.
+const reconnecting = ref(false)
+let lastMessageAt = Date.now()
+let hiddenSince = 0
+let silenceWatchdog: ReturnType<typeof setInterval> | null = null
+const SILENCE_LIMIT_MS = 45_000
+const LONG_BACKGROUND_MS = 60_000
+
+/** Derruba a conexão atual e abre outra já (o servidor manda o estado atual ao conectar). */
+function forceReconnect() {
+  if (roomEventsReconnectTimer) {
+    clearTimeout(roomEventsReconnectTimer)
+    roomEventsReconnectTimer = null
+  }
+  roomEvents?.close()
+  roomEvents = null
+  reconnecting.value = true
+  lastMessageAt = Date.now()
+  if (isGm.value) connectRoomEvents()
+  else loadRoom()
+}
+
+function onVisibilityChange() {
+  if (document.hidden) {
+    hiddenSince = Date.now()
+    return
+  }
+  const wasAway = hiddenSince ? Date.now() - hiddenSince : 0
+  hiddenSince = 0
+  if (!roomEvents || roomEvents.readyState !== EventSource.OPEN || wasAway > LONG_BACKGROUND_MS) forceReconnect()
+}
+function onNetworkBack() {
+  if (!roomEvents || roomEvents.readyState !== EventSource.OPEN || Date.now() - lastMessageAt > SILENCE_LIMIT_MS / 3) forceReconnect()
+}
+function onNetworkLost() {
+  reconnecting.value = true
+}
+
 function connectRoomEvents() {
   if (typeof window === 'undefined') return
 
   const url = new URL(`/api/rooms/${code}/events`, window.location.origin)
   if (lastAccessToken.value) url.searchParams.set('token', lastAccessToken.value)
   roomEvents = new EventSource(url)
-  roomEvents.addEventListener('open', () => { roomEventsFailures = 0 })
+  lastMessageAt = Date.now()
+  roomEvents.addEventListener('open', () => {
+    roomEventsFailures = 0
+    reconnecting.value = false
+  })
 
   roomEvents.addEventListener('message', (event) => {
+    lastMessageAt = Date.now()
+    reconnecting.value = false
     try {
       const data = JSON.parse(event.data)
       if (data.type === 'room:update' && data.room) {
@@ -702,6 +748,7 @@ function connectRoomEvents() {
   // o motivo (aguardando aprovação, removido, sala fechada, senha) — reconectar a stream com o
   // mesmo token seria recusado para sempre.
   roomEvents.addEventListener('error', () => {
+    reconnecting.value = true
     if (roomEvents?.readyState === EventSource.CLOSED) {
       roomEvents = null
       const delay = Math.min(60_000, 2000 * 2 ** roomEventsFailures)
@@ -726,6 +773,19 @@ function disconnectRoomEvents() {
 
 onMounted(() => {
   loadRoom()
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  window.addEventListener('online', onNetworkBack)
+  window.addEventListener('offline', onNetworkLost)
+  silenceWatchdog = setInterval(() => {
+    if (!roomEvents || document.hidden) return
+    if (Date.now() - lastMessageAt > SILENCE_LIMIT_MS) forceReconnect()
+  }, 5000)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('online', onNetworkBack)
+  window.removeEventListener('offline', onNetworkLost)
+  if (silenceWatchdog) clearInterval(silenceWatchdog)
 })
 
 onUnmounted(() => {
@@ -1671,6 +1731,7 @@ onBeforeUnmount(() => routeWindow.setMenus(undefined))
     <template v-if="room" #statusbar>
       <UiStatusBar>
         <UiStatusField grow>{{ statusFlash ?? roomStatusText }}</UiStatusField>
+        <UiStatusField v-if="reconnecting" role="status" data-test="room-reconnecting">Reconectando…</UiStatusField>
         <UiStatusField v-if="isGm">{{ participants.length }} {{ participants.length === 1 ? 'participante' : 'participantes' }}</UiStatusField>
         <UiStatusField>{{ isGm ? 'Mestre' : 'Jogador' }}</UiStatusField>
         <UiStatusField v-if="isDirty">Alterações não salvas</UiStatusField>

@@ -85,6 +85,17 @@ Tudo o que o mestre faz — mover, girar, duplicar, ajustar atributos, desenhar 
 - Numa sala com senha, o visitante vê uma janela pedindo a senha antes de entrar. A senha digitada vale por até 24 horas naquele navegador; depois disso ela é pedida de novo.
 - Uma sala recebe até 100 participantes ao mesmo tempo, e até 20 pedidos de entrada podem aguardar a aprovação do mestre.
 
+## Jogando pelo celular
+
+A sala funciona em telas de toque. Ainda é uma primeira rodada de melhorias: alguns botões e menus continuam pequenos.
+
+- **Entrar** — o último nome que você usou é lembrado só no seu aparelho e já vem preenchido; o teclado não abre sozinho.
+- **Mover e selecionar** — um toque curto seleciona um token; arrastar o token o move; arrastar o fundo move o mapa.
+- **Aproximar e afastar** — faça **pinça** com dois dedos. Arrastar com **dois dedos** também move o mapa, mesmo com uma ferramenta de desenho ativa (o traço em andamento é descartado).
+- **Menu do token** — mantenha o dedo **pressionado** sobre um token para abrir o menu de contexto.
+- **Documentos** — dê **dois toques rápidos** na miniatura para abrir a imagem; no visualizador, a pinça também aproxima e afasta.
+- **Conexão** — se você sair do aplicativo por um tempo ou a rede cair, a sala refaz a conexão sozinha e a barra de status mostra "Reconectando…".
+
 ## Nomes repetidos
 
 Ao adicionar vários tokens iguais (por exemplo, três goblins), o sistema numera cada um — `Goblin #1`, `Goblin #2`, `Goblin #3` — para ficarem fáceis de distinguir na iniciativa e nos atributos.

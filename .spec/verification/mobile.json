@@ -1,0 +1,192 @@
+{
+  "feature": "mobile",
+  "timestamp": "2026-12-29T14:42:20.291Z",
+  "gitRev": "147b763",
+  "command": "node --test --test-reporter=tap --test-concurrency=1",
+  "reporter": "tap",
+  "exitCode": 1,
+  "testsParsed": 44,
+  "results": {
+    "AC-001": {
+      "status": "pass",
+      "testName": "AC-001: o corpo da página recebe e perde as marcas de toque/celular @spec:AC-001",
+      "method": "tap"
+    },
+    "AC-002": {
+      "status": "pass",
+      "testName": "AC-002: a área de trabalho ocupa a tela sem cortes e sem rolagem da página @spec:AC-002",
+      "method": "tap"
+    },
+    "AC-003": {
+      "status": "fail",
+      "testName": "AC-003: Botões e itens são fáceis de tocar @spec:AC-003",
+      "method": "tap"
+    },
+    "AC-004": {
+      "status": "fail",
+      "testName": "AC-004: A escala da interface não borra a fonte no celular @spec:AC-004",
+      "method": "tap"
+    },
+    "AC-005": {
+      "status": "fail",
+      "testName": "AC-005: toda janela abre inteira na tela pequena (phone) @spec:AC-005",
+      "method": "tap"
+    },
+    "AC-006": {
+      "status": "pass",
+      "testName": "AC-006: girar o aparelho reajusta as janelas e mantém a maximizada @spec:AC-006",
+      "method": "tap"
+    },
+    "AC-007": {
+      "status": "fail",
+      "testName": "AC-007: Menus e Iniciar cabem em tela pequena @spec:AC-007",
+      "method": "tap"
+    },
+    "AC-008": {
+      "status": "fail",
+      "testName": "AC-008: A barra de menus da janela não consome a tela @spec:AC-008",
+      "method": "tap"
+    },
+    "AC-009": {
+      "status": "fail",
+      "testName": "AC-009: Um toque abre pasta e ícone @spec:AC-009",
+      "method": "tap"
+    },
+    "AC-010": {
+      "status": "fail",
+      "testName": "AC-010: Pressão longa abre o menu de contexto @spec:AC-010",
+      "method": "tap"
+    },
+    "AC-011": {
+      "status": "fail",
+      "testName": "AC-011: As dicas aparecem sem hover @spec:AC-011",
+      "method": "tap"
+    },
+    "AC-012": {
+      "status": "fail",
+      "testName": "AC-012: Funções de teclado têm botão ou menu @spec:AC-012",
+      "method": "tap"
+    },
+    "AC-013": {
+      "status": "pass",
+      "testName": "AC-013: pinça aproxima e afasta o mapa em torno do ponto entre os dedos @spec:AC-013",
+      "method": "tap"
+    },
+    "AC-014": {
+      "status": "pass",
+      "testName": "AC-014: dois dedos movem o mapa mesmo com ferramenta de desenho e nada é desenhado @spec:AC-014",
+      "method": "tap"
+    },
+    "AC-015": {
+      "status": "pass",
+      "testName": "AC-015: um dedo move o token, o fundo move o mapa e o toque curto seleciona @spec:AC-015",
+      "method": "tap"
+    },
+    "AC-016": {
+      "status": "pass",
+      "testName": "AC-016: um gesto interrompido não deixa nada preso @spec:AC-016",
+      "method": "tap"
+    },
+    "AC-017": {
+      "status": "fail",
+      "testName": "AC-017: Token e alças são fáceis de pegar @spec:AC-017",
+      "method": "tap"
+    },
+    "AC-018": {
+      "status": "fail",
+      "testName": "AC-018: O menu do token e dos desenhos é alcançável no toque @spec:AC-018",
+      "method": "tap"
+    },
+    "AC-019": {
+      "status": "fail",
+      "testName": "AC-019: Cada toque dispara uma ação só @spec:AC-019",
+      "method": "tap"
+    },
+    "AC-020": {
+      "status": "fail",
+      "testName": "AC-020: As ferramentas de desenho cabem e funcionam em 360 px @spec:AC-020",
+      "method": "tap"
+    },
+    "AC-021": {
+      "status": "pass",
+      "testName": "AC-021: entrar pelo link, nome lembrado e mapa em até 15 s no 4G @spec:AC-021",
+      "method": "tap"
+    },
+    "AC-022": {
+      "status": "pass",
+      "testName": "AC-022: o diálogo de nome funciona com o teclado aberto @spec:AC-022",
+      "method": "tap"
+    },
+    "AC-023": {
+      "status": "pass",
+      "testName": "AC-023: rolar um dado em 360×640, resultado legível e mapa a um toque da barra de tarefas @spec:AC-023",
+      "method": "tap"
+    },
+    "AC-024": {
+      "status": "pass",
+      "testName": "AC-024: abrir um documento maximizado e dar zoom nele com a pinça @spec:AC-024",
+      "method": "tap"
+    },
+    "AC-025": {
+      "status": "pass",
+      "testName": "AC-025: voltar do segundo plano ou da rede atualiza a sala e mostra \"Reconectando…\" @spec:AC-025",
+      "method": "tap"
+    },
+    "AC-026": {
+      "status": "pass",
+      "testName": "AC-026: uma conexão parada por 45 s é refeita sozinha @spec:AC-026",
+      "method": "tap"
+    },
+    "AC-027": {
+      "status": "fail",
+      "testName": "AC-027: O mestre não perde o que editou ao sair @spec:AC-027",
+      "method": "tap"
+    },
+    "AC-028": {
+      "status": "fail",
+      "testName": "AC-028: Mapa grande não trava o celular @spec:AC-028",
+      "method": "tap"
+    },
+    "AC-029": {
+      "status": "fail",
+      "testName": "AC-029: O site público não usa o filtro sem serrilhado no celular @spec:AC-029",
+      "method": "tap"
+    },
+    "AC-030": {
+      "status": "fail",
+      "testName": "AC-030: Fontes leves e sem salto @spec:AC-030",
+      "method": "tap"
+    },
+    "AC-031": {
+      "status": "fail",
+      "testName": "AC-031: Imagens e avisos cabem na rede e na tela @spec:AC-031",
+      "method": "tap"
+    },
+    "AC-032": {
+      "status": "fail",
+      "testName": "AC-032: O app pode ser instalado na tela inicial @spec:AC-032",
+      "method": "tap"
+    },
+    "AC-033": {
+      "status": "fail",
+      "testName": "AC-033: Login com e-mail e senha é confortável no celular @spec:AC-033",
+      "method": "tap"
+    },
+    "AC-034": {
+      "status": "fail",
+      "testName": "AC-034: Navegadores embutidos recebem aviso em vez de erro @spec:AC-034",
+      "method": "tap"
+    },
+    "AC-035": {
+      "status": "pass",
+      "testName": "AC-035: nenhuma página pública estoura a largura de 360 px @spec:AC-035",
+      "method": "tap"
+    },
+    "AC-036": {
+      "status": "pass",
+      "testName": "AC-036: o aviso de medição é uma faixa compacta que não cobre o conteúdo (phone) @spec:AC-036",
+      "method": "tap"
+    }
+  },
+  "principles": {}
+}

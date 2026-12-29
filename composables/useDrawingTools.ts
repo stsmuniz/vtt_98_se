@@ -173,11 +173,20 @@ export function useDrawingTools(options: DrawingToolsOptions) {
     options.onCommit()
   }
 
+  /** Gesto interrompido (pinça começou, sistema cancelou): descarta a prévia sem gravar nada (AC-014/AC-016). */
+  function cancel() {
+    stopListening()
+    preview.value = null
+    start = null
+    erased = false
+  }
+
   function listen() {
     window.addEventListener('mousemove', onMove)
     window.addEventListener('mouseup', onUp)
     window.addEventListener('touchmove', onMove, { passive: true })
     window.addEventListener('touchend', onUp)
+    window.addEventListener('touchcancel', cancel)
   }
 
   function stopListening() {
@@ -185,6 +194,7 @@ export function useDrawingTools(options: DrawingToolsOptions) {
     window.removeEventListener('mouseup', onUp)
     window.removeEventListener('touchmove', onMove)
     window.removeEventListener('touchend', onUp)
+    window.removeEventListener('touchcancel', cancel)
   }
 
   /** Início de um gesto com uma ferramenta de desenho. `button`: 0 esquerdo, 2 direito. */
@@ -245,6 +255,6 @@ export function useDrawingTools(options: DrawingToolsOptions) {
 
   onBeforeUnmount(stopListening)
 
-  return { preview, down, drawingAt, toMap }
+  return { preview, down, cancel, drawingAt, toMap }
 }
 
