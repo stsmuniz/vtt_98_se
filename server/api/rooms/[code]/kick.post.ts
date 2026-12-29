@@ -36,6 +36,9 @@ export default defineEventHandler(async (event) => {
         // O nome vem da presença (o servidor, não o corpo da requisição) para a lista de removidos.
         const name = (await listPresence(code)).find(p => p.id === participantId)?.name ?? 'Participante'
         await kickParticipant(code, participantId, name)
+        // Quem sai da sala perde o token que o mestre tinha atribuído a ele.
+        const hadToken = (await getAssignedTokenId(code, participantId)) !== null
+        if (hadToken) await unassignParticipantToken(code, participantId)
     } catch (error) {
         console.error(`Erro ao remover participante da sala ${code} no Redis:`, error)
         throw createError({
@@ -46,6 +49,7 @@ export default defineEventHandler(async (event) => {
 
     await broadcastKicked(code, participantId)
     await broadcastPresence(code, await listPresence(code))
+    await broadcastAssignments(code, await getTokenAssignments(code))
 
     return { ok: true, kicked: await listKicked(code) }
 })

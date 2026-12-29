@@ -161,6 +161,13 @@ const nameError = ref('')
 const participants = ref<{ id: string; name: string; role: 'gm' | 'player' }[]>([])
 const selfParticipantId = ref<string | undefined>(undefined)
 const isParticipantsWindowOpen = ref(false)
+/** Atribuição de tokens: participantId -> id do token na sala. O mestre recebe o mapa todo; o jogador, só a própria entrada. */
+const tokenAssignments = ref<Record<string, number>>({})
+/** Mestre: jogador para quem a janela "Atribuir token" está aberta. */
+const assignTarget = ref<{ id: string; name: string } | null>(null)
+const isAssignTokenWindowOpen = ref(false)
+/** Jogador: janela "Meu token". */
+const isMyTokenWindowOpen = ref(false)
 /** Senha já digitada nesta visita (só em memória), reenviada se o nome precisar ser pedido depois. */
 let enteredPassword: string | undefined
 
@@ -250,12 +257,144 @@ async function loadKicked() {
 }
 watch(isRoomSettingsWindowOpen, (isOpen) => { if (isOpen) loadKicked() })
 
+// ---- Token atribuído a um jogador ----
+/** Tokens da sala que podem ser atribuídos (documentos não). */
+const assignableTokens = computed(() => localTokens.value.filter(token => !isDocument(token)))
+/** Id do token -> nome de quem o tem (para avisar na janela de atribuição que já está em uso). */
+const tokenHolders = computed(() => {
+  const holders: Record<number, string> = {}
+  for (const [participantId, tokenId] of Object.entries(tokenAssignments.value)) {
+    holders[tokenId] = participants.value.find(p => p.id === participantId)?.name ?? 'outro participante'
+  }
+  return holders
+})
+
+async function postAssignment(participant: { id: string; name: string }, tokenId: number | null): Promise<boolean> {
+  try {
+    const response = await fetch(`/api/rooms/${code}/assign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ participantId: participant.id, tokenId }),
+    })
+    if (!response.ok) {
+      const data = await response.json().catch(() => null)
+      await dialog.alert(data?.statusMessage || 'Não foi possível alterar o token do participante.', { icon: 'error' })
+      return false
+    }
+    tokenAssignments.value = (await response.json()).assignments ?? tokenAssignments.value
+    return true
+  } catch (error) {
+    console.error(error)
+    await dialog.alert('Não foi possível alterar o token do participante.', { icon: 'error' })
+    return false
+  }
+}
+
+function openAssignToken(participant: { id: string; name: string }) {
+  if (!isGm.value) return
+  assignTarget.value = { id: participant.id, name: participant.name }
+  isAssignTokenWindowOpen.value = true
+}
+
+async function confirmAssignToken(tokenId: number) {
+  const target = assignTarget.value
+  if (!isGm.value || !target) return
+  if (await postAssignment(target, tokenId)) {
+    isAssignTokenWindowOpen.value = false
+    const tokenName = localTokens.value.find(t => t.id === tokenId)?.name ?? 'o token'
+    showStatusMessage(`${tokenName} foi atribuído a ${target.name}.`)
+  }
+}
+
+async function removeParticipantToken(participant: { id: string; name: string }) {
+  if (!isGm.value) return
+  if (await postAssignment(participant, null)) showStatusMessage(`${participant.name} não controla mais nenhum token.`)
+}
+
+/** Jogador: o token que o mestre atribuiu a mim (ou `null`). */
+const myTokenId = computed<number | null>(() => {
+  if (isGm.value || !selfParticipantId.value) return null
+  return tokenAssignments.value[selfParticipantId.value] ?? null
+})
+const myToken = computed(() => localTokens.value.find(token => token.id === myTokenId.value) ?? null)
+const movableTokenIds = computed(() => (myToken.value ? [myToken.value.id] : []))
+
+/** Mestre: aplica ao estado da sala o que um jogador mudou no token dele (já validado no servidor). */
+function applyPlayerTokenPatch(data: {
+  participantId?: string
+  tokenId?: number
+  x?: number
+  y?: number
+  attributes?: { index: number; currentValue?: string; maxValue?: string }[]
+}) {
+  // Confere de novo a atribuição: uma mensagem atrasada não pode mexer num token que já não é dele.
+  if (typeof data.tokenId !== 'number' || !data.participantId || tokenAssignments.value[data.participantId] !== data.tokenId) return
+  const token = localTokens.value.find(t => t.id === data.tokenId)
+  if (!token || isDocument(token)) return
+  if (typeof data.x === 'number' && typeof data.y === 'number') {
+    token.x = data.x
+    token.y = data.y
+  }
+  for (const change of data.attributes ?? []) {
+    const attribute = token.attributes?.[change.index]
+    if (!attribute) continue
+    if (typeof change.currentValue === 'string') attribute.currentValue = change.currentValue
+    if (typeof change.maxValue === 'string') attribute.maxValue = change.maxValue
+  }
+}
+
+/** Volta a mesa do jogador ao último estado recebido do servidor (quando uma alteração é recusada). */
+function revertToServerState() {
+  const snapshot = room.value?.snapshot
+  if (snapshot) localTokens.value = JSON.parse(JSON.stringify(snapshot.tokens ?? []))
+}
+
+/** Jogador: manda ao servidor a posição e/ou os valores de atributo do token dele. */
+async function sendPlayerTokenPatch(body: Record<string, unknown>): Promise<boolean> {
+  try {
+    const response = await fetch(`/api/rooms/${code}/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(lastAccessToken.value ? { 'X-Room-Token': lastAccessToken.value } : {}) },
+      body: JSON.stringify(body),
+    })
+    if (response.ok) return true
+    const data = await response.json().catch(() => null)
+    revertToServerState()
+    showStatusMessage(data?.statusMessage || 'Não foi possível aplicar a alteração.', 5000)
+  } catch (error) {
+    console.error(error)
+    revertToServerState()
+    showStatusMessage('Não foi possível aplicar a alteração.', 5000)
+  }
+  return false
+}
+
+/** Fim de arrastar um token: o jogador só pode ter movido o dele. */
+function onTokenChanged(id: number) {
+  if (isGm.value || id !== myTokenId.value) return
+  const token = localTokens.value.find(t => t.id === id)
+  if (!token) return
+  // O token já está onde o jogador o soltou: a posição exibida vai junto, senão ele voltaria ao
+  // ponto antigo e deslizaria de novo até aqui (ver a interpolação mais abaixo).
+  displayPositions[id] = { x: token.x, y: token.y }
+  sendPlayerTokenPatch({ x: token.x, y: token.y })
+}
+
+function applyMyTokenValues(changes: { index: number; currentValue: string; maxValue: string }[]) {
+  sendPlayerTokenPatch({ attributes: changes }).then((ok) => {
+    if (ok) showStatusMessage('Valores do token atualizados.')
+  })
+}
+
 /** O mestre me removeu: corta a conexão, esquece a identidade e mostra o motivo. */
 function handleKicked() {
   disconnectRoomEvents()
   dice.leaveRoom()
   try { localStorage.removeItem(identityKey) } catch { /* ignora */ }
   isParticipantsWindowOpen.value = false
+  isAssignTokenWindowOpen.value = false
+  isMyTokenWindowOpen.value = false
+  tokenAssignments.value = {}
   participants.value = []
   room.value = null
   loadError.value = 'Você foi removido da sala pelo mestre.'
@@ -536,6 +675,10 @@ function connectRoomEvents() {
         dice.clearRoom()
       } else if (data.type === 'presence' && Array.isArray(data.participants)) {
         participants.value = data.participants
+      } else if (data.type === 'assignments' && data.assignments && typeof data.assignments === 'object') {
+        tokenAssignments.value = data.assignments
+      } else if (data.type === 'token:patch' && isGm.value) {
+        applyPlayerTokenPatch(data)
       } else if (data.type === 'join:request' && data.request) {
         alivePendingIds.add(data.request.id)
         enqueueJoinRequest(data.request)
@@ -858,6 +1001,7 @@ function onTokenDblClick(id: number) {
   // Documento: todos (mestre e visitantes) abrem a versão grande; o resto abre as configurações, só para o mestre.
   if (token && isDocument(token)) openDocumentViewer(desktop, token)
   else if (isGm.value) isTokenConfigWindowOpen.value = true
+  else if (token && token.id === myTokenId.value) isMyTokenWindowOpen.value = true
 }
 
 function openSelectedDocument() {
@@ -1318,6 +1462,7 @@ const roomMenus = computed<MenuDef[]>(() => {
         { type: 'separator' as const },
         { id: 'abrir-fechar', label: room.value?.isOpen ? '&Fechar sala…' : '&Abrir sala…', icon: 'lock' as const, action: openToggleRoomOpenAlert },
       ] : [
+        ...(myToken.value ? [{ id: 'meu-token', label: '&Meu token…', icon: 'token' as const, action: () => { isMyTokenWindowOpen.value = true } }] : []),
         { type: 'separator' as const },
         { id: 'denunciar-sala', label: 'De&nunciar sala…', icon: 'warning' as const, action: reportRoom },
       ]),
@@ -1391,7 +1536,33 @@ onBeforeUnmount(() => routeWindow.setMenus(undefined))
           @confirm="onTokenAttributesConfirmed"
       />
 
-      <EditorRoomParticipantsWindow v-if="isGm" v-model:open="isParticipantsWindowOpen" :participants="participants" :self-id="selfParticipantId" />
+      <EditorRoomParticipantsWindow
+        v-if="isGm"
+        v-model:open="isParticipantsWindowOpen"
+        :participants="participants"
+        :self-id="selfParticipantId"
+        :assignments="tokenAssignments"
+        :tokens="assignableTokens"
+        @assign-token="openAssignToken"
+        @remove-token="removeParticipantToken"
+        @kick="kickParticipant"
+      />
+      <EditorRoomAssignTokenWindow
+        v-if="isGm"
+        v-model:open="isAssignTokenWindowOpen"
+        :participant-name="assignTarget?.name ?? ''"
+        :tokens="assignableTokens"
+        :assignments="tokenAssignments"
+        :holders="tokenHolders"
+        :current-token-id="assignTarget ? tokenAssignments[assignTarget.id] ?? null : null"
+        @confirm="confirmAssignToken"
+      />
+      <EditorRoomMyTokenWindow
+        v-if="!isGm"
+        v-model:open="isMyTokenWindowOpen"
+        :token="myToken"
+        @apply="applyMyTokenValues"
+      />
       <EditorInitiativeWindow v-if="isGm" v-model:open="isInitiativeWindowOpen" v-model:list="initiativeList" />
       <EditorRoomSettingsWindow
           v-if="isGm"
@@ -1456,6 +1627,7 @@ onBeforeUnmount(() => routeWindow.setMenus(undefined))
               :images="tokenImages"
               :selected="selectedTokenId"
               :editable="isGm"
+              :movable-ids="movableTokenIds"
               :positions="isGm ? null : displayPositions"
               :tool="drawing.tool.value"
               :draw-style="drawing.drawStyle.value"
@@ -1464,6 +1636,7 @@ onBeforeUnmount(() => routeWindow.setMenus(undefined))
               @select="selectToken"
               @context="onTokenContext"
               @dblclick="onTokenDblClick"
+              @change="onTokenChanged"
               @zoom="sceneZoom = $event"
               @select-drawing="drawing.selectDrawing"
               @drawings-commit="onDrawingsCommit"

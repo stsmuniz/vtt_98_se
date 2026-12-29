@@ -610,3 +610,56 @@ export async function touchStream(code: string, participantId: string, streamId:
 export async function unregisterStream(code: string, participantId: string, streamId: string) {
     await redis.zrem(streamsKey(code, participantId), streamId)
 }
+
+// ---- Token atribuído ao jogador ----
+// Hash participante -> id do token na cena da sala (`RoomToken.id`). Cada jogador pode ter no
+// máximo UM token, e um token só pertence a um jogador. Só o mestre atribui/remove; o jogador com
+// token pode movê-lo e mudar os valores (atual/máximo) dos atributos dele, nada além disso
+// (ver `token.post.ts`). Vive no Redis como o resto da identidade (some com a sala, ver
+// `purgeRoomState`); o prazo é longo porque a atribuição deve sobreviver a uma sessão de jogo.
+const assignmentsKey = (code: string) => `room:${code}:token-assignments`
+const ASSIGNMENTS_TTL_SECONDS = 60 * 60 * 24 * 30
+
+/** participantId -> id do token. */
+export type TokenAssignments = Record<string, number>
+
+/** Todas as atribuições da sala. Falha do Redis devolve vazio (o jogo segue, só sem atribuições). */
+export async function getTokenAssignments(code: string): Promise<TokenAssignments> {
+    try {
+        const all = await redis.hgetall(assignmentsKey(code)) as Record<string, unknown> | null
+        const result: TokenAssignments = {}
+        for (const [id, value] of Object.entries(all ?? {})) {
+            const tokenId = Number(value)
+            if (Number.isFinite(tokenId)) result[id] = tokenId
+        }
+        return result
+    } catch (error) {
+        console.error(`Erro ao ler as atribuições de token da sala ${code} no Redis:`, error)
+        return {}
+    }
+}
+
+/** O token atribuído a `participantId` (ou `null`). */
+export async function getAssignedTokenId(code: string, participantId: string): Promise<number | null> {
+    if (participantId === 'anonimo') return null
+    try {
+        const value = await redis.hget(assignmentsKey(code), participantId)
+        if (value === null || value === undefined) return null
+        const tokenId = Number(value)
+        return Number.isFinite(tokenId) ? tokenId : null
+    } catch (error) {
+        console.error(`Erro ao ler a atribuição de token da sala ${code} no Redis:`, error)
+        return null
+    }
+}
+
+/** Atribui `tokenId` a `participantId` (troca o que ele tinha antes). Lança se o Redis falhar. */
+export async function assignTokenToParticipant(code: string, participantId: string, tokenId: number) {
+    await redis.hset(assignmentsKey(code), { [participantId]: tokenId })
+    await redis.expire(assignmentsKey(code), ASSIGNMENTS_TTL_SECONDS)
+}
+
+/** Tira a atribuição de `participantId`. Lança se o Redis falhar. */
+export async function unassignParticipantToken(code: string, participantId: string) {
+    await redis.hdel(assignmentsKey(code), participantId)
+}

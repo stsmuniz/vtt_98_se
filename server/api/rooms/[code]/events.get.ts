@@ -7,14 +7,22 @@ import { tickRoomSession } from '#server/utils/roomSessions.ts'
 
 // Mensagem já filtrada para jogadores, por mensagem: a mesma mensagem vai para todas as streams
 // desta instância, então o filtro (e o JSON) é feito uma vez só e não uma vez por jogador.
-const playerPayloadCache = new WeakMap<object, string>()
+// A visão depende do token atribuído ao jogador (os atributos dele vão por inteiro), então o cache
+// é por mensagem e por token: quase todos os jogadores não têm token e compartilham a entrada ''.
+const playerPayloadCache = new WeakMap<object, Map<string, string>>()
 
-function playerPayload(message: unknown): string {
-    if (!message || typeof message !== 'object') return JSON.stringify(playerRoomMessage(message))
-    let payload = playerPayloadCache.get(message)
+function playerPayload(message: unknown, ownTokenId: number | null): string {
+    if (!message || typeof message !== 'object') return JSON.stringify(playerRoomMessage(message, ownTokenId))
+    let variants = playerPayloadCache.get(message)
+    if (!variants) {
+        variants = new Map()
+        playerPayloadCache.set(message, variants)
+    }
+    const key = ownTokenId == null ? '' : String(ownTokenId)
+    let payload = variants.get(key)
     if (payload === undefined) {
-        payload = JSON.stringify(playerRoomMessage(message))
-        playerPayloadCache.set(message, payload)
+        payload = JSON.stringify(playerRoomMessage(message, ownTokenId))
+        variants.set(key, payload)
     }
     return payload
 }
@@ -71,6 +79,24 @@ export default defineEventHandler(async (event) => {
 
     const accessToken = getQuery(event).token
 
+    // Token atribuído a este jogador pelo mestre (ver roomParticipants.ts): a visão dele inclui os
+    // atributos desse token por inteiro. Carregado ao conectar e atualizado pelas mensagens
+    // `assignments`. O dono não usa: recebe tudo.
+    let ownTokenId: number | null = null
+
+    // Reenvia a sala (rascunho ao vivo, ou o último salvo) na visão deste jogador: usado quando o
+    // token dele muda, para os atributos aparecerem ou sumirem na hora.
+    const pushOwnSnapshot = async () => {
+        let snapshot = await getRoomLiveSnapshot(code)
+        if (!snapshot) {
+            snapshot = (await useDrizzle().query.roomsTable.findFirst({
+                where: eq(roomsTable.code, code),
+                columns: { snapshot: true },
+            }))?.snapshot
+        }
+        if (snapshot) await eventStream.push(JSON.stringify({ type: 'snapshot:live', snapshot: playerSnapshot(snapshot, ownTokenId) }))
+    }
+
     const unsubscribe = subscribeToRoomEvents(code, (message) => {
         const typed = message as { type?: string, accessTag?: string }
 
@@ -89,9 +115,25 @@ export default defineEventHandler(async (event) => {
         // aviso e a stream acaba. Na sala fechada, reconectar é recusado (ver
         // resolveRoomParticipant) até o mestre reabri-la.
         if (!isOwner && (typed?.type === 'room:closed' || typed?.type === 'room:shut')) {
-            eventStream.push(playerPayload(message))
+            eventStream.push(playerPayload(message, ownTokenId))
                 .catch(() => {})
                 .finally(() => eventStream.close().catch(() => {}))
+            return
+        }
+
+        // Atribuição de tokens: o mestre vê o mapa inteiro; o jogador, só a própria entrada (e,
+        // se o token dele mudou, a sala de novo na visão nova).
+        if (typed?.type === 'assignments') {
+            const assignments = (message as { assignments?: Record<string, number> }).assignments ?? {}
+            if (isOwner) {
+                eventStream.push(JSON.stringify(message)).catch(() => {})
+                return
+            }
+            const next = assignments[participant.id] ?? null
+            const changed = next !== ownTokenId
+            ownTokenId = next
+            eventStream.push(JSON.stringify({ type: 'assignments', assignments: next == null ? {} : { [participant.id]: next } })).catch(() => {})
+            if (changed) pushOwnSnapshot().catch(() => {})
             return
         }
 
@@ -112,7 +154,7 @@ export default defineEventHandler(async (event) => {
 
         // Jogadores recebem a sala e o rascunho ao vivo sem o que é só do mestre (ver
         // `playerRoomResource` em server/utils/resources.ts).
-        eventStream.push(isOwner ? JSON.stringify(message) : playerPayload(message)).catch(() => {})
+        eventStream.push(isOwner ? JSON.stringify(message) : playerPayload(message, ownTokenId)).catch(() => {})
     })
 
     // Mantém a stream viva quando a sala fica sem atividade (ninguém arrastou nada) — sem
@@ -182,11 +224,19 @@ export default defineEventHandler(async (event) => {
     // `send()` (a última linha) conecta o leitor da resposta HTTP — aguardar um `push` antes
     // disso trava para sempre, porque o leitor ainda não existe.
     eventStream.push(JSON.stringify({ type: 'connected' })).catch(() => {})
-    getRoomLiveSnapshot(code)
-        .then((liveSnapshot) => {
+    // Atribuições primeiro (a visão do rascunho ao vivo depende do token do jogador).
+    getTokenAssignments(code)
+        .then(async (assignments) => {
+            if (!isOwner) ownTokenId = assignments[participant.id] ?? null
+            const own = isOwner ? assignments : (ownTokenId == null ? {} : { [participant.id]: ownTokenId })
+            eventStream.push(JSON.stringify({ type: 'assignments', assignments: own })).catch(() => {})
+            const liveSnapshot = await getRoomLiveSnapshot(code)
             if (liveSnapshot) {
-                return eventStream.push(JSON.stringify({ type: 'snapshot:live', snapshot: isOwner ? liveSnapshot : playerSnapshot(liveSnapshot) }))
+                return eventStream.push(JSON.stringify({ type: 'snapshot:live', snapshot: isOwner ? liveSnapshot : playerSnapshot(liveSnapshot, ownTokenId) }))
             }
+            // Sem rascunho: quem tem token precisa da sala na visão dele (o /join já a entregou,
+            // mas a stream pode ter reconectado depois de uma mudança de atribuição).
+            if (!isOwner && ownTokenId != null) return pushOwnSnapshot()
         })
         .catch(() => {})
 

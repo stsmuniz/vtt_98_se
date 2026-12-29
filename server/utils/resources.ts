@@ -78,13 +78,17 @@ function playerAttribute(attribute: SceneAttribute): SceneAttribute {
     }
 }
 
-/** Snapshot da sala (salvo ou ao vivo) sem os atributos que o jogador não deve ver. */
-export function playerSnapshot<T>(snapshot: T): T {
+/**
+ * Snapshot da sala (salvo ou ao vivo) sem os atributos que o jogador não deve ver.
+ * `ownTokenId` é o token atribuído a ESTE jogador (ver `roomParticipants.ts`): os atributos dele
+ * vão por inteiro, porque ele edita os valores — a visibilidade continua sendo só do mestre.
+ */
+export function playerSnapshot<T>(snapshot: T, ownTokenId?: number | null): T {
     const value = snapshot as unknown as RoomSceneSnapshot | null | undefined
     if (!value || typeof value !== 'object' || !Array.isArray(value.tokens)) return snapshot
     return {
         ...value,
-        tokens: value.tokens.map(token => (token && Array.isArray(token.attributes)
+        tokens: value.tokens.map(token => (token && Array.isArray(token.attributes) && !(ownTokenId != null && token.id === ownTokenId)
             ? { ...token, attributes: token.attributes.map(playerAttribute) }
             : token)),
     } as unknown as T
@@ -96,12 +100,12 @@ export function playerSnapshot<T>(snapshot: T): T {
  * da sala lê dela). Só mexe nas chaves presentes — um `room:update` parcial (ex.: o PUT, que não
  * carrega `sourceScene`) não pode apagar no cliente o que não veio.
  */
-export function playerRoomResource(room: Record<string, unknown>) {
+export function playerRoomResource(room: Record<string, unknown>, ownTokenId?: number | null) {
     const { password, userId: _userId, sourceScene, snapshot, ...rest } = room
     const result: Record<string, unknown> = { ...rest }
     if ('password' in room) result.hasPassword = !!password
     else if ('hasPassword' in room) result.hasPassword = room.hasPassword
-    if ('snapshot' in room) result.snapshot = playerSnapshot(snapshot)
+    if ('snapshot' in room) result.snapshot = playerSnapshot(snapshot, ownTokenId)
     if ('sourceScene' in room) {
         const image = (sourceScene as { scenario?: { image?: string } } | null)?.scenario?.image
         result.sourceScene = image ? { scenario: { image } } : null
@@ -113,13 +117,13 @@ export function playerRoomResource(room: Record<string, unknown>) {
  * Versão de uma mensagem da stream de eventos para um jogador: `room:update` e `snapshot:live`
  * passam pelos filtros acima; as demais seguem iguais.
  */
-export function playerRoomMessage(message: unknown): unknown {
+export function playerRoomMessage(message: unknown, ownTokenId?: number | null): unknown {
     const value = message as { type?: string, room?: unknown, snapshot?: unknown } | null
     if (value?.type === 'room:update' && value.room && typeof value.room === 'object') {
-        return { ...value, room: playerRoomResource(value.room as Record<string, unknown>) }
+        return { ...value, room: playerRoomResource(value.room as Record<string, unknown>, ownTokenId) }
     }
     if (value?.type === 'snapshot:live' && value.snapshot) {
-        return { ...value, snapshot: playerSnapshot(value.snapshot) }
+        return { ...value, snapshot: playerSnapshot(value.snapshot, ownTokenId) }
     }
     return message
 }

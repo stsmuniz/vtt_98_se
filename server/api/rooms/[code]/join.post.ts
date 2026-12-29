@@ -220,8 +220,10 @@ export default defineEventHandler(async (event) => {
 
     // O mestre recebe a sala inteira; o jogador, só a visão de jogador (sem atributos ocultos,
     // sem a cena de origem e sem o id do dono). Nenhum dos dois recebe o hash da senha.
+    // O jogador com token atribuído recebe os atributos dele por inteiro (ver `playerSnapshot`).
+    const ownTokenId = isOwner ? null : await getAssignedTokenId(code, participant.id)
     return {
-        ...(isOwner ? publicRoomResource(room) : playerRoomResource(room)),
+        ...(isOwner ? publicRoomResource(room) : playerRoomResource(room, ownTokenId)),
         role: isOwner ? 'gm' : 'player',
         accessToken,
         participant: { id: participant.id, name: participant.name },

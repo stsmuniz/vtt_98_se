@@ -211,6 +211,26 @@ export async function broadcastKicked(code: string, participantId: string) {
     await broadcastToRoom(code, { type: 'kicked', participantId })
 }
 
+// Atribuições de token (participante -> token) mudaram: o mestre recebe o mapa inteiro; cada
+// jogador, só a própria entrada (filtrado em events.get.ts, que também reenvia a ele a sala com
+// os atributos do token que acabou de ganhar ou perder).
+export async function broadcastAssignments(code: string, assignments: Record<string, number>) {
+    await broadcastToRoom(code, { type: 'assignments', assignments })
+}
+
+// Um jogador mexeu no token dele (posição e/ou valores de atributos, já validados em
+// token.post.ts). Só o mestre recebe (`gmOnly`): o navegador dele aplica a alteração ao estado da
+// sala e a transmite a todos pelo `snapshot:live` de sempre, já com o filtro de cada visão.
+export async function broadcastPlayerTokenPatch(code: string, patch: {
+    participantId: string
+    tokenId: number
+    x?: number
+    y?: number
+    attributes?: { index: number, currentValue?: string, maxValue?: string }[]
+}) {
+    await broadcastToRoom(code, { type: 'token:patch', ...patch, gmOnly: true })
+}
+
 // Mestre fechou a sala (isOpen=false): a stream de cada jogador (em qualquer instância) avisa e
 // se encerra ao receber isto (ver events.get.ts); a do mestre ignora. Quem saiu não volta até a
 // sala ser reaberta (ver `resolveRoomParticipant` e o /join).

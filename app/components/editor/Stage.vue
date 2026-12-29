@@ -100,6 +100,8 @@ const props = withDefaults(defineProps<{
   selected: number | null
   /** Arrastar e transformar tokens (falso para visitantes da sala). */
   editable?: boolean
+  /** Tokens que podem ser arrastados mesmo sem `editable` (o token atribuído a um jogador). */
+  movableIds?: number[]
   /** Posições exibidas (movimento suavizado dos visitantes); ignora x/y dos tokens. */
   positions?: Record<number, { x: number; y: number }> | null
   /** Mostra a alça para redimensionar o cenário (editor). */
@@ -117,6 +119,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   background: null,
   editable: true,
+  movableIds: () => [],
   positions: null,
   resizable: false,
   minZoom: 10,
@@ -609,7 +612,7 @@ const tokenGroups = computed(() => [...tokens.value].reverse().map((token) => {
     groupConfig: {
       x: pos.x,
       y: pos.y,
-      draggable: props.editable,
+      draggable: props.editable || props.movableIds.includes(token.id),
       opacity: (token.opacity ?? 100) / 100,
     },
     imageConfig: {
@@ -795,12 +798,18 @@ function hideTip() {
 const tipFlip = computed(() => tip.x > viewport.w - 180)
 
 // Miniaturas de documento abrem a versão grande: o ponteiro vira a "mãozinha".
-function onGroupEnter(e: any, isDocument: boolean) {
-  if (isDocument && !pan) setCursor(e, 'pointer')
+// Token que o usuário pode mover: cursor de 4 setas. Documento que não pode mover: mãozinha.
+function groupCursor(isDocument: boolean, movable: boolean) {
+  return movable ? 'move' : isDocument ? 'pointer' : ''
 }
 
-function onGroupLeave(e: any, isDocument: boolean) {
-  if (isDocument && !pan) setCursor(e, '')
+function onGroupEnter(e: any, isDocument: boolean, movable: boolean) {
+  const cursor = groupCursor(isDocument, movable)
+  if (cursor && !pan) setCursor(e, cursor)
+}
+
+function onGroupLeave(e: any, isDocument: boolean, movable: boolean) {
+  if (groupCursor(isDocument, movable) && !pan) setCursor(e, '')
 }
 
 function onBackgroundEnter(e: any) {
@@ -856,8 +865,8 @@ defineExpose({
           v-for="group in tokenGroups"
           :key="group.id"
           :config="group.groupConfig"
-          @mouseenter="(e: any) => onGroupEnter(e, group.isDocument)"
-          @mouseleave="(e: any) => onGroupLeave(e, group.isDocument)"
+          @mouseenter="(e: any) => onGroupEnter(e, group.isDocument, !!group.groupConfig.draggable)"
+          @mouseleave="(e: any) => onGroupLeave(e, group.isDocument, !!group.groupConfig.draggable)"
           @mousedown="onGroupDown(group.id)"
           @touchstart="onGroupDown(group.id)"
           @dragend="(e: any) => onDragEnd(e, group.id)"
@@ -890,7 +899,7 @@ defineExpose({
               @mousedown="(e: any) => onBarDown(e, group.id, bar.index)"
               @touchstart="(e: any) => onBarDown(e, group.id, bar.index)"
               @mouseenter="(e: any) => setCursor(e, 'ew-resize')"
-              @mouseleave="(e: any) => setCursor(e, '')"
+              @mouseleave="(e: any) => setCursor(e, groupCursor(group.isDocument, !!group.groupConfig.draggable))"
             />
             <VRect :config="bar.fill" />
             <VText :config="bar.text" />
